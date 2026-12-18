@@ -1,0 +1,6 @@
+{
+  "name": "UPI Guard 2.0",
+  "description": "Collaborative hyperlocal fraud intelligence platform for local merchants to report, verify, and track suspicious UPI payment incidents.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+@theme {
+  --color-deep-navy: #0F172A;
+  --color-on-deep-navy: #FFFFFF;
+  --color-primary: #2563EB;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #EEF0FF;
+  --color-on-primary-container: #002A78;
+  --color-secondary: #3B82F6;
+  --color-on-secondary: #1E1E1E;
+  --color-secondary-container: #EDF0FF;
+  --color-on-secondary-container: #002E6A;
+
+  --color-surface: #F8FAFC;
+  --color-on-surface: #0F172A;
+  --color-surface-card: #FFFFFF;
+  --color-on-surface-card: #0F172A;
+  --color-surface-secondary: #F1F5F9;
+  --color-on-surface-secondary: #475569;
+  --color-text-secondary: #64748B;
+  --color-text-muted: #94A3B8;
+  --color-outline: #CBD5E1;
+  --color-outline-variant: #E2E8F0;
+
+  --color-safe: #16A34A;
+  --color-on-safe: #272727;
+  --color-safe-container: #DCFCE7;
+  --color-on-safe-container: #005320;
+
+  --color-warning: #F59E0B;
+  --color-on-warning: #2A1700;
+  --color-warning-container: #FFEEDE;
+  --color-on-warning-container: #653E00;
+
+  --color-high-risk: #DC2626;
+  --color-on-high-risk: #FFFFFF;
+  --color-high-risk-container: #FFEDEA;
+  --color-on-high-risk-container: #93000B;
+
+  --color-info: #0EA5E9;
+  --color-on-info: #001E2F;
+  --color-info-container: #E5F2FF;
+  --color-on-info-container: #004C6E;
+
+  --font-display: "Plus Jakarta Sans", "Noto Sans Tamil", sans-serif;
+  --font-headline: "Plus Jakarta Sans", "Noto Sans Tamil", sans-serif;
+  --font-title: "Plus Jakarta Sans", "Noto Sans Tamil", sans-serif;
+  --font-body: "DM Sans", "Noto Sans Tamil", sans-serif;
+  --font-label: "DM Sans", "Noto Sans Tamil", sans-serif;
+  --font-mono: "Source Code Pro", monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

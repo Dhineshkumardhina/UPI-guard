@@ -1,0 +1,401 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UPI Guard 2.0 — Collaborative Hyperlocal Fraud Intelligence</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="361bbb2ea6286688===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-navy': '#0F172A',
+        'on-deep-navy': '#FFFFFF',
+        'primary': '#2563EB',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EEF0FF',
+        'on-primary-container': '#002A78',
+        'secondary': '#3B82F6',
+        'on-secondary': '#1E1E1E',
+        'secondary-container': '#EDF0FF',
+        'on-secondary-container': '#002E6A',
+        'surface': '#F8FAFC',
+        'on-surface': '#0F172A',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#0F172A',
+        'surface-secondary': '#F1F5F9',
+        'on-surface-secondary': '#475569',
+        'text-secondary': '#64748B',
+        'text-muted': '#94A3B8',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E2E8F0',
+        'safe': '#16A34A',
+        'on-safe': '#272727',
+        'safe-container': '#DCFCE7',
+        'on-safe-container': '#005320',
+        'warning': '#F59E0B',
+        'on-warning': '#2A1700',
+        'warning-container': '#FFEEDE',
+        'on-warning-container': '#653E00',
+        'high-risk': '#DC2626',
+        'on-high-risk': '#FFFFFF',
+        'high-risk-container': '#FFEDEA',
+        'on-high-risk-container': '#93000B',
+        'info': '#0EA5E9',
+        'on-info': '#001E2F',
+        'info-container': '#E5F2FF',
+        'on-info-container': '#004C6E',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <!-- Top Navigation -->
+  <header class="bg-surface-card border-b border-outline-variant sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+      <a href="#home" class="flex items-center gap-gutter-sm">
+        <div class="w-10 h-10 rounded bg-deep-navy text-on-deep-navy flex items-center justify-center">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">shield_lock</span>
+        </div>
+        <div class="flex flex-col">
+          <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-tight">UPI Guard 2.0</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">Merchant Protection Network</span>
+        </div>
+      </a>
+
+      <nav aria-label="Primary" class="hidden md:flex items-center gap-gutter-lg">
+        <a href="#home" data-design-text-token="label-lg" class="font-label text-label-lg text-primary">Home</a>
+        <a href="#how-it-works" data-design-text-token="label-lg" class="font-label text-label-lg text-text-secondary hover:text-on-surface">How It Works</a>
+        <a href="#features" data-design-text-token="label-lg" class="font-label text-label-lg text-text-secondary hover:text-on-surface">Features</a>
+        <a href="#about" data-design-text-token="label-lg" class="font-label text-label-lg text-text-secondary hover:text-on-surface">About</a>
+      </nav>
+
+      <div class="flex items-center gap-gutter-sm">
+        <div class="hidden sm:inline-flex items-center rounded border border-outline-variant bg-surface-secondary p-0.5">
+          <button type="button" class="px-2.5 py-1 rounded-sm bg-surface-card text-on-surface font-label text-label-md shadow-sm">EN</button>
+          <button type="button" class="px-2.5 py-1 rounded-sm text-on-surface-secondary font-label text-label-md hover:text-on-surface">தமிழ்</button>
+        </div>
+        <a href="#login" class="inline-flex items-center justify-center px-gutter-md py-2.5 rounded border border-outline-variant bg-surface-card text-on-surface hover:bg-surface-secondary transition-colors duration-state-change">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Login</span>
+        </a>
+        <a href="#register" class="inline-flex items-center justify-center px-gutter-md py-2.5 rounded bg-primary text-on-primary shadow-sm hover:bg-on-primary-container transition-colors duration-state-change">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Register as Merchant</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="home">
+    <!-- Hero Section -->
+    <section class="bg-surface-card border-b border-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-lg py-section grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+        <div class="lg:col-span-6 flex flex-col gap-gutter-lg">
+          <div class="inline-flex items-center gap-gutter-sm px-3 py-1.5 rounded-full bg-primary-container text-on-primary-container w-fit">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">hub</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">Collaborative Hyperlocal Fraud Intelligence</span>
+          </div>
+
+          <h1 data-design-text-token="display-lg" class="font-display text-display-lg text-deep-navy text-balance">
+            One Community. Stronger Protection Against UPI Fraud.
+          </h1>
+
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-text-secondary text-pretty max-w-prose">
+            Stay alert. Share intelligence. Protect your neighbourhood business from fake payment scams. Built for tea shops, grocery stores, street vendors, and local restaurants across India.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-gutter-md">
+            <!-- COMPONENT: button-primary -->
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 min-h-[44px] rounded bg-primary text-on-primary shadow-sm hover:bg-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Register Your Shop</span>
+            </button>
+
+            <!-- COMPONENT: button-secondary -->
+            <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 min-h-[44px] rounded bg-surface-card text-on-surface border border-outline-variant shadow-sm hover:bg-surface-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 transition-colors duration-state-change">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Explore How It Works</span>
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-gutter-lg pt-gutter-sm border-t border-outline-variant">
+            <div class="flex items-center gap-gutter-xs text-text-secondary">
+              <span class="material-symbols-outlined text-[18px] text-safe" aria-hidden="true">check_circle</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md">No bank login or UPI PIN required</span>
+            </div>
+            <div class="flex items-center gap-gutter-xs text-text-secondary">
+              <span class="material-symbols-outlined text-[18px] text-safe" aria-hidden="true">translate</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md">Simple English &amp; தமிழ் support</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hero Visual: Illustrative Merchant Dashboard & Neighbourhood Fraud Map -->
+        <div class="lg:col-span-6">
+          <div class="bg-surface border border-outline-variant rounded-lg p-gutter-md shadow-md flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-outline-variant">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">map</span>
+                <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Neighbourhood Intelligence Preview</span>
+              </div>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-safe-container text-on-safe-container font-label text-label-md">
+                <span data-design-text-token="label-md">Illustrative Demo</span>
+              </span>
+            </div>
+
+            <!-- Stylized Vector Map Preview -->
+            <div class="relative bg-surface-card border border-outline-variant rounded-md p-gutter-md min-h-[260px] flex flex-col justify-between overflow-hidden">
+              <svg viewBox="0 0 480 220" class="w-full h-44 rounded bg-surface-secondary border border-outline-variant" role="img" aria-label="Illustrative neighbourhood fraud intelligence map">
+                <!-- Street grid -->
+                <path d="M0 60 H480 M0 130 H480 M120 0 V220 M260 0 V220 M380 0 V220" stroke="#CBD5E1" stroke-width="1.5" fill="none"></path>
+                <path d="M40 190 Q180 140 260 110 T460 40" stroke="#94A3B8" stroke-width="2" stroke-dasharray="4 4" fill="none"></path>
+                <!-- Approximate risk zone -->
+                <circle cx="260" cy="110" r="58" fill="#FFEDEA" fill-opacity="0.7" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="5 3"></circle>
+                <circle cx="145" cy="70" r="36" fill="#FFEEDE" fill-opacity="0.7" stroke="#F59E0B" stroke-width="1.5"></circle>
+                <!-- Approximate markers -->
+                <circle cx="260" cy="110" r="8" fill="#DC2626"></circle>
+                <circle cx="145" cy="70" r="7" fill="#F59E0B"></circle>
+                <circle cx="360" cy="155" r="7" fill="#0EA5E9"></circle>
+                <rect x="202" y="152" width="16" height="16" rx="4" fill="#2563EB"></rect>
+              </svg>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm pt-gutter-md">
+                <div class="bg-surface-card border border-outline-variant rounded p-gutter-sm flex items-start gap-gutter-sm">
+                  <span class="material-symbols-outlined text-[20px] text-high-risk shrink-0" aria-hidden="true">gpp_maybe</span>
+                  <div>
+                    <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Verified Incident · ~450 m</p>
+                    <p data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">Fake payment screenshot · 3 reports</p>
+                  </div>
+                </div>
+                <div class="bg-surface-card border border-outline-variant rounded p-gutter-sm flex items-start gap-gutter-sm">
+                  <span class="material-symbols-outlined text-[20px] text-warning shrink-0" aria-hidden="true">hourglass_top</span>
+                  <div>
+                    <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Under Review · ~900 m</p>
+                    <p data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">Unconfirmed soundbox claim</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section id="how-it-works" class="max-w-7xl mx-auto px-gutter-lg py-section">
+      <div class="max-w-2xl mb-gutter-xl">
+        <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface mb-gutter-sm">How UPI Guard 2.0 Works</h2>
+        <p data-design-text-token="body-lg" class="font-body text-body-lg text-text-secondary">
+          Four simple steps turn one merchant&#39;s suspicious encounter into verified neighbourhood protection.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch">
+        <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-sm h-full">
+          <div class="w-11 h-11 rounded bg-high-risk-container text-on-high-risk-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">add_alert</span>
+          </div>
+          <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">1. Report Suspicious Incidents</h3>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary">
+            Merchants log fake screenshots or unreceived payments in under 60 seconds using guided steps.
+          </p>
+        </article>
+
+        <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-sm h-full">
+          <div class="w-11 h-11 rounded bg-primary-container text-on-primary-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">analytics</span>
+          </div>
+          <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">2. Analyse Fraud Patterns</h3>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary">
+            Proposed intelligence engines check duplicate evidence, scam techniques, and nearby timing clusters.
+          </p>
+        </article>
+
+        <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-sm h-full">
+          <div class="w-11 h-11 rounded bg-warning-container text-on-warning-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">notifications_active</span>
+          </div>
+          <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">3. Alert Nearby Merchants</h3>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary">
+            Shops within the neighbourhood radius receive plain-language warnings with clear confidence status.
+          </p>
+        </article>
+
+        <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-sm h-full">
+          <div class="w-11 h-11 rounded bg-safe-container text-on-safe-container flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">verified_user</span>
+          </div>
+          <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">4. Protect the Community</h3>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary">
+            Shared awareness stops repeat scam attempts across nearby tea stalls, grocers, and restaurants.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Key Features -->
+    <section id="features" class="bg-surface-card border-y border-outline-variant">
+      <div class="max-w-7xl mx-auto px-gutter-lg py-section">
+        <div class="max-w-2xl mb-gutter-xl">
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface mb-gutter-sm">Built for Real-World Merchant Safety</h2>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-text-secondary">
+            Every capability is designed to protect shopkeepers without exposing private customer or merchant data.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+          <article class="bg-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm h-full">
+            <span class="material-symbols-outlined text-[24px] text-primary" aria-hidden="true">campaign</span>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Hyperlocal Fraud Alerts</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary">Receive radius-based alerts when multiple nearby merchants report similar payment scams.</p>
+          </article>
+
+          <article class="bg-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm h-full">
+            <span class="material-symbols-outlined text-[24px] text-primary" aria-hidden="true">psychology</span>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">AI-Powered Incident Analysis</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary">Decision-support tools assist reviewers in spotting repeated scam techniques and altered screenshots.</p>
+          </article>
+
+          <article class="bg-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm h-full">
+            <span class="material-symbols-outlined text-[24px] text-primary" aria-hidden="true">groups</span>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Merchant Community Intelligence</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary">View neighbourhood safety updates and common scam methods without revealing personal identities.</p>
+          </article>
+
+          <article class="bg-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm h-full">
+            <span class="material-symbols-outlined text-[24px] text-primary" aria-hidden="true">location_on</span>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Fraud Hotspot Map</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary">Explore approximate zone clusters for low-confidence, under-review, and verified incidents.</p>
+          </article>
+
+          <article class="bg-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm h-full">
+            <span class="material-symbols-outlined text-[24px] text-primary" aria-hidden="true">fact_check</span>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Evidence-Based Reporting</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary">Attach non-sensitive screenshots and timestamps with clear reminders never to upload PINs or OTPs.</p>
+          </article>
+
+          <article class="bg-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-sm h-full">
+            <span class="material-symbols-outlined text-[24px] text-primary" aria-hidden="true">verified</span>
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Trust and Verification Engine</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary">Separates initial reports from administrator-verified findings using independent supporting reports.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Illustrative Demo Statistics -->
+    <section id="about" class="max-w-7xl mx-auto px-gutter-lg py-section">
+      <div class="bg-deep-navy text-on-deep-navy rounded-lg p-gutter-xl">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md mb-gutter-lg">
+          <div>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md">Community Network Snapshot</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-text-muted">Illustrative demo figures representing a regional neighbourhood pilot.</p>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-surface-card/10 font-label text-label-md">Illustrative Demo Data</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
+          <div class="border border-on-deep-navy/15 rounded-md p-gutter-md">
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg tabular-nums">1,240+</p>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-text-muted">Participating Local Merchants (Demo)</p>
+          </div>
+          <div class="border border-on-deep-navy/15 rounded-md p-gutter-md">
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg tabular-nums">38</p>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-text-muted">Active Neighbourhood Zones (Demo)</p>
+          </div>
+          <div class="border border-on-deep-navy/15 rounded-md p-gutter-md">
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg tabular-nums">&lt; 60s</p>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-text-muted">Guided Incident Report Flow</p>
+          </div>
+          <div class="border border-on-deep-navy/15 rounded-md p-gutter-md">
+            <p data-design-text-token="headline-lg" class="font-headline text-headline-lg tabular-nums">2</p>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-text-muted">Supported Languages (EN &amp; தமிழ்)</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-surface-card border-t border-outline-variant">
+    <div class="max-w-7xl mx-auto px-gutter-lg py-gutter-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">shield_lock</span>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">UPI Guard 2.0</span>
+        <span data-design-text-token="body-md" class="font-body text-body-md text-text-secondary">· Collaborative Fraud Intelligence (Not a payment app)</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-gutter-lg text-text-secondary">
+        <a href="#privacy" data-design-text-token="body-md" class="font-body text-body-md hover:text-on-surface">Privacy &amp; Safety</a>
+        <a href="#terms" data-design-text-token="body-md" class="font-body text-body-md hover:text-on-surface">Merchant Guidelines</a>
+        <a href="#support" data-design-text-token="body-md" class="font-body text-body-md hover:text-on-surface">Help &amp; Support</a>
+      </div>
+    </div>
+  </footer>
+
+
+
+</body></html>

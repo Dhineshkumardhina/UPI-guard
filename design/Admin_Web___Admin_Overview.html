@@ -1,0 +1,349 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Overview — UPI Guard 2.0</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="361bbb2ea6286688===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-navy': '#0F172A',
+        'on-deep-navy': '#FFFFFF',
+        'primary': '#2563EB',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EEF0FF',
+        'on-primary-container': '#002A78',
+        'secondary': '#3B82F6',
+        'on-secondary': '#1E1E1E',
+        'secondary-container': '#EDF0FF',
+        'on-secondary-container': '#002E6A',
+        'surface': '#F8FAFC',
+        'on-surface': '#0F172A',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#0F172A',
+        'surface-secondary': '#F1F5F9',
+        'on-surface-secondary': '#475569',
+        'text-secondary': '#64748B',
+        'text-muted': '#94A3B8',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E2E8F0',
+        'safe': '#16A34A',
+        'on-safe': '#272727',
+        'safe-container': '#DCFCE7',
+        'on-safe-container': '#005320',
+        'warning': '#F59E0B',
+        'on-warning': '#2A1700',
+        'warning-container': '#FFEEDE',
+        'on-warning-container': '#653E00',
+        'high-risk': '#DC2626',
+        'on-high-risk': '#FFFFFF',
+        'high-risk-container': '#FFEDEA',
+        'on-high-risk-container': '#93000B',
+        'info': '#0EA5E9',
+        'on-info': '#001E2F',
+        'info-container': '#E5F2FF',
+        'on-info-container': '#004C6E',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <!-- Admin Sidebar -->
+    <aside class="hidden lg:flex lg:w-64 lg:flex-col bg-deep-navy text-on-deep-navy shrink-0 min-h-screen">
+      <div class="px-gutter-lg py-gutter-md border-b border-on-deep-navy/15 flex items-center gap-gutter-sm">
+        <div class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">admin_panel_settings</span>
+        </div>
+        <div>
+          <p data-design-text-token="title-md" class="font-title text-title-md leading-tight">UPI Guard Admin</p>
+          <p data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Intelligence &amp; Review</p>
+        </div>
+      </div>
+
+      <nav aria-label="Admin Navigation" class="p-gutter-md flex flex-col gap-gutter-xs flex-1">
+        <a href="#overview" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">monitoring</span>
+          <span data-design-text-token="label-lg">Admin Overview</span>
+        </a>
+        <a href="#incidents" class="flex items-center justify-between gap-gutter-sm px-3 py-2.5 rounded text-text-muted hover:bg-on-deep-navy/10 hover:text-on-deep-navy font-label text-label-lg">
+          <span class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">fact_check</span>
+            <span data-design-text-token="label-lg">Incident Management</span>
+          </span>
+          <span class="px-2 py-0.5 rounded-full bg-warning text-on-warning font-label text-label-sm tabular-nums">18</span>
+        </a>
+        <a href="#analytics" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-text-muted hover:bg-on-deep-navy/10 hover:text-on-deep-navy font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">hub</span>
+          <span data-design-text-token="label-lg">Fraud Analytics</span>
+        </a>
+        <a href="#trust" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-text-muted hover:bg-on-deep-navy/10 hover:text-on-deep-navy font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">verified</span>
+          <span data-design-text-token="label-lg">Trust Engine</span>
+        </a>
+        <a href="#merchants" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-text-muted hover:bg-on-deep-navy/10 hover:text-on-deep-navy font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">store</span>
+          <span data-design-text-token="label-lg">Merchant Management</span>
+        </a>
+        <a href="#alerts" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-text-muted hover:bg-on-deep-navy/10 hover:text-on-deep-navy font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">campaign</span>
+          <span data-design-text-token="label-lg">Alert Management</span>
+        </a>
+        <a href="#audit" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-text-muted hover:bg-on-deep-navy/10 hover:text-on-deep-navy font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">receipt_long</span>
+          <span data-design-text-token="label-lg">Audit Logs</span>
+        </a>
+        <a href="#settings" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-text-muted hover:bg-on-deep-navy/10 hover:text-on-deep-navy font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+          <span data-design-text-token="label-lg">System Settings</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="bg-surface-card border-b border-outline-variant px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+        <div>
+          <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Operations &amp; Intelligence Overview</h1>
+          <p data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">Illustrative Demo Environment · All algorithmic scores are advisory only</p>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <span class="px-3 py-1 rounded-full bg-info-container text-on-info-container font-label text-label-md">Reviewer: A. Kavitha</span>
+        </div>
+      </header>
+
+      <main class="p-gutter-lg flex flex-col gap-gutter-lg max-w-7xl w-full mx-auto">
+        <!-- 6 Summary Cards -->
+        <section aria-label="Admin Metrics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-gutter-md items-stretch">
+          <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col justify-between gap-1 h-full">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">Registered Merchants</span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">1,248</span>
+          </article>
+          <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col justify-between gap-1 h-full">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">Reported Incidents</span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">312</span>
+          </article>
+          <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col justify-between gap-1 h-full">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">Awaiting Review</span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-on-warning-container tabular-nums">18</span>
+          </article>
+          <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col justify-between gap-1 h-full">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">Verified Incidents</span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-high-risk tabular-nums">74</span>
+          </article>
+          <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col justify-between gap-1 h-full">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">Active Alerts</span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-primary tabular-nums">9</span>
+          </article>
+          <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col justify-between gap-1 h-full">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">Flagged Reports</span>
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-text-secondary tabular-nums">6</span>
+          </article>
+        </section>
+
+        <!-- Four Core Innovation Modules (Proposed Decision-Support Capabilities) -->
+        <section class="flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Four Core Intelligence Modules (Proposed Capabilities)</h2>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">Advisory signals support human review</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md items-stretch">
+            <!-- A. Behaviour Intelligence Engine -->
+            <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-sm h-full">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="inline-flex items-center gap-gutter-xs font-title text-title-md text-on-surface">
+                  <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">psychology</span>
+                  <span>Behaviour Intelligence Engine</span>
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label text-label-sm">Advisory</span>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary">
+                Classifies reported scam techniques (altered screenshot, rushed exit) and surfaces explainable risk factors for reviewer inspection.
+              </p>
+              <div class="bg-surface-secondary rounded p-gutter-sm flex items-center justify-between">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Evidence Status: Screenshot Metadata Checked</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary">Confidence: Medium</span>
+              </div>
+            </article>
+
+            <!-- B. Geospatial Correlation Engine -->
+            <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-sm h-full">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="inline-flex items-center gap-gutter-xs font-title text-title-md text-on-surface">
+                  <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">hub</span>
+                  <span>Geospatial Correlation Engine</span>
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">Cluster Detected</span>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary">
+                Links nearby reports within a 1.5 km zone and 3-hour window without exposing exact shop coordinates.
+              </p>
+              <div class="bg-surface-secondary rounded p-gutter-sm flex items-center justify-between">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">T. Nagar Cluster · 3 Related Reports</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-secondary">Window: 2h 15m</span>
+              </div>
+            </article>
+
+            <!-- C. Trust & Verification Engine -->
+            <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-sm h-full">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="inline-flex items-center gap-gutter-xs font-title text-title-md text-on-surface">
+                  <span class="material-symbols-outlined text-[20px] text-safe" aria-hidden="true">verified_user</span>
+                  <span>Trust &amp; Verification Engine</span>
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full bg-safe-container text-on-safe-container font-label text-label-sm">Human-Verified Gate</span>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary">
+                Checks report completeness, duplicate submissions, and independent corroboration before an incident is marked Verified.
+              </p>
+              <div class="bg-surface-secondary rounded p-gutter-sm flex items-center justify-between">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Independent Supporting Reports: 3</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-safe-container">No Duplicates</span>
+              </div>
+            </article>
+
+            <!-- D. Predictive Alert Engine -->
+            <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-sm h-full">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span class="inline-flex items-center gap-gutter-xs font-title text-title-md text-on-surface">
+                  <span class="material-symbols-outlined text-[20px] text-info" aria-hidden="true">campaign</span>
+                  <span>Predictive Alert Engine</span>
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full bg-info-container text-on-info-container font-label text-label-sm">Advisory Draft</span>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary">
+                Surfaces emerging local patterns and recommends community advisory radius for administrator approval.
+              </p>
+              <div class="bg-surface-secondary rounded p-gutter-sm flex items-center justify-between">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Suggested Radius: 2 km · Evening Rush</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary">Pending Approval</span>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Recent Reports Table -->
+        <section class="bg-surface-card border border-outline-variant rounded-md shadow-sm overflow-x-auto">
+          <div class="p-gutter-lg border-b border-outline-variant flex items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Recent Incident Queue</h2>
+            <a href="#incidents" data-design-text-token="label-lg" class="font-label text-label-lg text-primary hover:underline">Open Full Queue</a>
+          </div>
+          <table class="w-full text-left border-collapse">
+            <thead class="bg-surface-secondary border-b border-outline-variant">
+              <tr>
+                <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-on-surface-secondary">Incident ID</th>
+                <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-on-surface-secondary">Incident Type</th>
+                <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-on-surface-secondary">Approximate Zone</th>
+                <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-on-surface-secondary">Advisory Confidence</th>
+                <th scope="col" class="px-gutter-md py-3 font-label text-label-md text-on-surface-secondary">Verification Status</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-outline-variant">
+              <tr class="hover:bg-surface">
+                <td class="px-gutter-md py-3.5 font-mono text-mono-md text-on-surface tabular-nums">UG-2026-4812</td>
+                <td class="px-gutter-md py-3.5 font-body text-body-md text-on-surface">Fake UPI Payment Screenshot</td>
+                <td class="px-gutter-md py-3.5 font-body text-body-md text-text-secondary">T. Nagar, Chennai</td>
+                <td class="px-gutter-md py-3.5 font-mono text-mono-sm text-on-surface">High (3 reports)</td>
+                <td class="px-gutter-md py-3.5">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-high-risk-container text-on-high-risk-container font-label text-label-md">Verified Incident</span>
+                </td>
+              </tr>
+              <tr class="hover:bg-surface">
+                <td class="px-gutter-md py-3.5 font-mono text-mono-md text-on-surface tabular-nums">UG-2026-4815</td>
+                <td class="px-gutter-md py-3.5 font-body text-body-md text-on-surface">Payment Not Received</td>
+                <td class="px-gutter-md py-3.5 font-body text-body-md text-text-secondary">Pondy Bazaar, Chennai</td>
+                <td class="px-gutter-md py-3.5 font-mono text-mono-sm text-on-surface">Medium (2 reports)</td>
+                <td class="px-gutter-md py-3.5">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-warning-container text-on-warning-container font-label text-label-md">Under Review</span>
+                </td>
+              </tr>
+              <tr class="hover:bg-surface">
+                <td class="px-gutter-md py-3.5 font-mono text-mono-md text-on-surface tabular-nums">UG-2026-4819</td>
+                <td class="px-gutter-md py-3.5 font-body text-body-md text-on-surface">Suspicious Payment Behaviour</td>
+                <td class="px-gutter-md py-3.5 font-body text-body-md text-text-secondary">Mambalam, Chennai</td>
+                <td class="px-gutter-md py-3.5 font-mono text-mono-sm text-on-surface">Low (1 report)</td>
+                <td class="px-gutter-md py-3.5">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-info-container text-on-info-container font-label text-label-md">Low Confidence</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </main>
+    </div>
+  </div>
+
+
+
+</body></html>

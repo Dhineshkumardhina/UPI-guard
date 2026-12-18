@@ -1,0 +1,363 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Merchant Dashboard — UPI Guard 2.0</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="361bbb2ea6286688===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-navy': '#0F172A',
+        'on-deep-navy': '#FFFFFF',
+        'primary': '#2563EB',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EEF0FF',
+        'on-primary-container': '#002A78',
+        'secondary': '#3B82F6',
+        'on-secondary': '#1E1E1E',
+        'secondary-container': '#EDF0FF',
+        'on-secondary-container': '#002E6A',
+        'surface': '#F8FAFC',
+        'on-surface': '#0F172A',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#0F172A',
+        'surface-secondary': '#F1F5F9',
+        'on-surface-secondary': '#475569',
+        'text-secondary': '#64748B',
+        'text-muted': '#94A3B8',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E2E8F0',
+        'safe': '#16A34A',
+        'on-safe': '#272727',
+        'safe-container': '#DCFCE7',
+        'on-safe-container': '#005320',
+        'warning': '#F59E0B',
+        'on-warning': '#2A1700',
+        'warning-container': '#FFEEDE',
+        'on-warning-container': '#653E00',
+        'high-risk': '#DC2626',
+        'on-high-risk': '#FFFFFF',
+        'high-risk-container': '#FFEDEA',
+        'on-high-risk-container': '#93000B',
+        'info': '#0EA5E9',
+        'on-info': '#001E2F',
+        'info-container': '#E5F2FF',
+        'on-info-container': '#004C6E',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <!-- Left Sidebar -->
+    <aside class="hidden lg:flex lg:w-64 lg:flex-col bg-surface-card border-r border-outline-variant shrink-0 min-h-screen">
+      <div class="px-gutter-lg py-gutter-md border-b border-outline-variant flex items-center gap-gutter-sm">
+        <div class="w-9 h-9 rounded bg-deep-navy text-on-deep-navy flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">shield_lock</span>
+        </div>
+        <div>
+          <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-tight">UPI Guard 2.0</p>
+          <p data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">Merchant Portal</p>
+        </div>
+      </div>
+
+      <nav aria-label="Merchant Sidebar" class="p-gutter-md flex flex-col gap-gutter-xs flex-1">
+        <a href="#dashboard" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded bg-primary-container text-on-primary-container font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="label-lg">Dashboard</span>
+        </a>
+        <a href="#report" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-text-secondary hover:bg-surface-secondary hover:text-on-surface font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px] text-high-risk" aria-hidden="true">report</span>
+          <span data-design-text-token="label-lg">Report Fraud</span>
+        </a>
+        <a href="#alerts" class="flex items-center justify-between gap-gutter-sm px-3 py-2.5 rounded text-text-secondary hover:bg-surface-secondary hover:text-on-surface font-label text-label-lg">
+          <span class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications_active</span>
+            <span data-design-text-token="label-lg">Nearby Alerts</span>
+          </span>
+          <span class="inline-flex items-center justify-center min-w-6 h-6 px-1.5 rounded-full bg-high-risk text-on-high-risk font-label text-label-sm tabular-nums">4</span>
+        </a>
+        <a href="#map" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-text-secondary hover:bg-surface-secondary hover:text-on-surface font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">map</span>
+          <span data-design-text-token="label-lg">Fraud Intelligence Map</span>
+        </a>
+        <a href="#history" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-text-secondary hover:bg-surface-secondary hover:text-on-surface font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">history</span>
+          <span data-design-text-token="label-lg">Incident History</span>
+        </a>
+        <a href="#community" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-text-secondary hover:bg-surface-secondary hover:text-on-surface font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">groups</span>
+          <span data-design-text-token="label-lg">Community</span>
+        </a>
+
+        <div class="my-gutter-sm border-t border-outline-variant"></div>
+
+        <a href="#shop" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-text-secondary hover:bg-surface-secondary hover:text-on-surface font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">storefront</span>
+          <span data-design-text-token="label-lg">My Shop</span>
+        </a>
+        <a href="#settings" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-text-secondary hover:bg-surface-secondary hover:text-on-surface font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+          <span data-design-text-token="label-lg">Settings</span>
+        </a>
+        <a href="#support" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded text-text-secondary hover:bg-surface-secondary hover:text-on-surface font-label text-label-lg">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">help</span>
+          <span data-design-text-token="label-lg">Help &amp; Support</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Header -->
+      <header class="bg-surface-card border-b border-outline-variant px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md flex-1 max-w-md">
+          <div class="relative w-full">
+            <span class="material-symbols-outlined text-[20px] text-text-secondary absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+            <input type="search" placeholder="Search alerts, zones, or incident ID..." aria-label="Search alerts" class="w-full min-h-[40px] pl-10 pr-4 py-2 rounded bg-surface border border-outline-variant text-body-md text-on-surface placeholder:text-text-muted focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <div class="inline-flex items-center rounded border border-outline-variant bg-surface-secondary p-0.5">
+            <button type="button" class="px-2.5 py-1 rounded-sm bg-surface-card text-on-surface font-label text-label-md shadow-sm">EN</button>
+            <button type="button" class="px-2.5 py-1 rounded-sm text-on-surface-secondary font-label text-label-md">தமிழ்</button>
+          </div>
+
+          <button type="button" aria-label="Notifications (4 unread)" class="relative inline-flex items-center justify-center w-10 h-10 rounded border border-outline-variant bg-surface-card text-on-surface hover:bg-surface-secondary">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+            <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-high-risk"></span>
+          </button>
+
+          <div class="hidden sm:flex items-center gap-gutter-sm pl-gutter-sm border-l border-outline-variant">
+            <div class="w-9 h-9 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center font-label text-label-md">SM</div>
+            <div class="flex flex-col">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Sri Murugan Tea &amp; Snacks</span>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">T. Nagar · Chennai</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="p-gutter-lg flex flex-col gap-gutter-lg max-w-7xl w-full mx-auto">
+        <!-- Welcome + Emergency Report CTA -->
+        <section class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Good Morning, Merchant!</h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary">
+              Your neighbourhood protection status is active. Illustrative demo data shown for T. Nagar Zone (2 km radius).
+            </p>
+          </div>
+
+          <!-- COMPONENT: button-destructive -->
+          <button data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md sm:px-gutter-lg py-3.5 min-h-[48px] rounded bg-high-risk text-on-high-risk shadow-sm hover:bg-on-high-risk-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-high-risk focus-visible:ring-offset-2 transition-colors duration-state-change shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">report</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md whitespace-nowrap">REPORT SUSPICIOUS ACTIVITY</span>
+          </button>
+        </section>
+
+        <!-- Summary Cards -->
+        <section aria-label="Neighbourhood Summary" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md items-stretch">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-sm h-full">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-text-secondary">Nearby Active Alerts</h2>
+              <span class="material-symbols-outlined text-[20px] text-high-risk" aria-hidden="true">notifications_active</span>
+            </header>
+            <div>
+              <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">4</p>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary">Within 2 km radius</p>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-sm h-full">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-text-secondary">Incidents Reported</h2>
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">assignment</span>
+            </header>
+            <div>
+              <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">2</p>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary">Submitted by your shop</p>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-sm h-full">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-text-secondary">Reports Under Review</h2>
+              <span class="material-symbols-outlined text-[20px] text-warning" aria-hidden="true">hourglass_top</span>
+            </header>
+            <div>
+              <p data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface tabular-nums">1</p>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary">Awaiting verification check</p>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-sm h-full">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-text-secondary">Community Risk Level</h2>
+              <span class="material-symbols-outlined text-[20px] text-warning" aria-hidden="true">shield</span>
+            </header>
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-warning-container text-on-warning-container w-fit">
+                <span data-design-text-token="label-md" class="font-label text-label-md">Elevated Risk</span>
+              </span>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary">Verify bank SMS before handing goods</p>
+            </div>
+          </article>
+        </section>
+
+        <!-- Neighbourhood Alerts & Local Map Split -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-gutter-lg items-start">
+          <!-- Nearby Fraud Alerts -->
+          <section class="xl:col-span-7 bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <div>
+                <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Nearby Fraud Alerts</h2>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary">Approximate locations only · Merchant privacy protected</p>
+              </div>
+              <a href="#alerts" data-design-text-token="label-lg" class="font-label text-label-lg text-primary hover:underline">View All</a>
+            </div>
+
+            <div class="flex flex-col gap-gutter-md">
+              <article class="border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+                <div class="flex flex-wrap items-start justify-between gap-gutter-sm">
+                  <div>
+                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Fake UPI Payment Screenshot</h3>
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary">Ranganathan St Zone · ~450 m away · 14 mins ago</p>
+                  </div>
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-high-risk-container text-on-high-risk-container">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">gpp_maybe</span>
+                    <span data-design-text-token="label-md" class="font-label text-label-md">Verified Incident</span>
+                  </span>
+                </div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary">
+                  3 independent merchants reported edited payment success screens for small grocery purchases.
+                </p>
+              </article>
+
+              <article class="border border-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+                <div class="flex flex-wrap items-start justify-between gap-gutter-sm">
+                  <div>
+                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Payment Not Received (Rushed Exit)</h3>
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary">Pondy Bazaar Zone · ~900 m away · 42 mins ago</p>
+                  </div>
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-warning-container text-on-warning-container">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">hourglass_top</span>
+                    <span data-design-text-token="label-md" class="font-label text-label-md">Under Review</span>
+                  </span>
+                </div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary">
+                  2 supporting reports of customers leaving before merchant bank confirmation arrived.
+                </p>
+              </article>
+            </div>
+          </section>
+
+          <!-- Local Fraud Activity Map & Community Updates -->
+          <section class="xl:col-span-5 flex flex-col gap-gutter-lg">
+            <div class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Local Fraud Activity Map</h2>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-primary">2 km Radius</span>
+              </div>
+              <svg viewBox="0 0 360 180" class="w-full h-44 rounded bg-surface-secondary border border-outline-variant" role="img" aria-label="Local approximate fraud hotspot map">
+                <path d="M0 50 H360 M0 110 H360 M90 0 V180 M200 0 V180 M290 0 V180" stroke="#CBD5E1" stroke-width="1.5" fill="none"></path>
+                <circle cx="180" cy="90" r="68" fill="none" stroke="#2563EB" stroke-width="1.5" stroke-dasharray="4 4"></circle>
+                <circle cx="200" cy="85" r="34" fill="#FFEDEA" fill-opacity="0.75" stroke="#DC2626" stroke-width="1.5"></circle>
+                <circle cx="115" cy="115" r="24" fill="#FFEEDE" fill-opacity="0.75" stroke="#F59E0B" stroke-width="1.5"></circle>
+                <circle cx="200" cy="85" r="6" fill="#DC2626"></circle>
+                <circle cx="115" cy="115" r="6" fill="#F59E0B"></circle>
+                <rect x="174" y="84" width="12" height="12" rx="3" fill="#2563EB"></rect>
+              </svg>
+              <div class="flex flex-wrap items-center gap-gutter-md text-text-secondary">
+                <span class="inline-flex items-center gap-1.5 font-label text-label-sm"><span class="w-2.5 h-2.5 rounded-full bg-high-risk"></span>Verified</span>
+                <span class="inline-flex items-center gap-1.5 font-label text-label-sm"><span class="w-2.5 h-2.5 rounded-full bg-warning"></span>Under Review</span>
+                <span class="inline-flex items-center gap-1.5 font-label text-label-sm"><span class="w-2.5 h-2.5 rounded-sm bg-primary"></span>Your Shop Zone</span>
+              </div>
+            </div>
+
+            <div class="bg-surface-card border border-outline-variant rounded-md p-gutter-lg shadow-sm flex flex-col gap-gutter-sm">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Community Protection Update</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary">
+                Always confirm credit in your own merchant bank app or soundbox before completing a sale—never rely solely on a customer&#39;s phone screen.
+              </p>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+
+
+</body></html>

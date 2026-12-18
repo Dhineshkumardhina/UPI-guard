@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="UPI Guard 2.0 App Icon">
+  <rect width="512" height="512" rx="108" fill="#0F172A"/>
+  <path d="M256 78 L402 138 V246 C402 338 340 408 256 438 C172 408 110 338 110 246 V138 Z" fill="#2563EB"/>
+  <path d="M256 106 L376 156 V246 C376 322 325 381 256 407 C187 381 136 322 136 246 V156 Z" fill="#1D4ED8"/>
+  <path d="M196 254 L236 296 L320 206" fill="none" stroke="#FFFFFF" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

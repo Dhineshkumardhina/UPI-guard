@@ -1,0 +1,244 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Merchant Mobile — Home Dashboard — UPI Guard 2.0</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="361bbb2ea6286688===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'deep-navy': '#0F172A',
+        'on-deep-navy': '#FFFFFF',
+        'primary': '#2563EB',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#EEF0FF',
+        'on-primary-container': '#002A78',
+        'secondary': '#3B82F6',
+        'on-secondary': '#1E1E1E',
+        'secondary-container': '#EDF0FF',
+        'on-secondary-container': '#002E6A',
+        'surface': '#F8FAFC',
+        'on-surface': '#0F172A',
+        'surface-card': '#FFFFFF',
+        'on-surface-card': '#0F172A',
+        'surface-secondary': '#F1F5F9',
+        'on-surface-secondary': '#475569',
+        'text-secondary': '#64748B',
+        'text-muted': '#94A3B8',
+        'outline': '#CBD5E1',
+        'outline-variant': '#E2E8F0',
+        'safe': '#16A34A',
+        'on-safe': '#272727',
+        'safe-container': '#DCFCE7',
+        'on-safe-container': '#005320',
+        'warning': '#F59E0B',
+        'on-warning': '#2A1700',
+        'warning-container': '#FFEEDE',
+        'on-warning-container': '#653E00',
+        'high-risk': '#DC2626',
+        'on-high-risk': '#FFFFFF',
+        'high-risk-container': '#FFEDEA',
+        'on-high-risk-container': '#93000B',
+        'info': '#0EA5E9',
+        'on-info': '#001E2F',
+        'info-container': '#E5F2FF',
+        'on-info-container': '#004C6E',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex flex-col max-w-md mx-auto bg-surface pb-24">
+    <!-- Mobile Top App Bar -->
+    <header class="bg-surface-card border-b border-outline-variant px-gutter-md py-3 flex items-center justify-between gap-gutter-sm sticky top-0 z-20">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-9 h-9 rounded bg-deep-navy text-on-deep-navy flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">shield_lock</span>
+        </div>
+        <div>
+          <p data-design-text-token="title-md" class="font-title text-title-md text-on-surface leading-tight">UPI Guard</p>
+          <p data-design-text-token="label-sm" class="font-label text-label-sm text-text-secondary">T. Nagar · Chennai</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-gutter-xs">
+        <button type="button" class="px-2.5 py-1.5 rounded border border-outline-variant bg-surface-secondary font-label text-label-sm text-on-surface">EN | தமிழ்</button>
+        <button type="button" aria-label="Notifications" class="relative w-10 h-10 rounded border border-outline-variant bg-surface-card flex items-center justify-center text-on-surface">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+          <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-high-risk"></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Mobile Content -->
+    <main class="p-gutter-md flex flex-col gap-gutter-md">
+      <!-- Welcome & Community Risk Banner -->
+      <section class="bg-surface-card border border-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-sm">
+        <div class="flex items-start justify-between gap-gutter-sm">
+          <div>
+            <h1 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-on-surface">Vanakkam, Murugan!</h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary">Sri Murugan Tea &amp; Snacks</p>
+          </div>
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-warning-container text-on-warning-container shrink-0">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">warning</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Elevated Risk</span>
+          </span>
+        </div>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary">
+          4 active alerts within 2 km. Check your bank app or soundbox before handing over items.
+        </p>
+      </section>
+
+      <!-- Large One-Tap Quick Report Button -->
+      <button data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="w-full min-h-[56px] px-gutter-lg py-3.5 rounded bg-high-risk text-on-high-risk shadow-sm flex items-center justify-center gap-gutter-sm active:opacity-90">
+        <span class="material-symbols-outlined text-[24px]" aria-hidden="true">report</span>
+        <span data-design-text-token="title-md" class="font-title text-title-md">Report Suspicious Payment</span>
+      </button>
+
+      <!-- Quick Summary Row -->
+      <section class="grid grid-cols-2 gap-gutter-sm">
+        <div class="bg-surface-card border border-outline-variant rounded-md p-gutter-md flex flex-col gap-1">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-text-secondary">Nearby Alerts</span>
+          <span data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-high-risk tabular-nums">4</span>
+        </div>
+        <div class="bg-surface-card border border-outline-variant rounded-md p-gutter-md flex flex-col gap-1">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-text-secondary">Your Reports</span>
+          <span data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-primary tabular-nums">2</span>
+        </div>
+      </section>
+
+      <!-- Recent Nearby Incidents -->
+      <section class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Recent Nearby Alerts</h2>
+          <a href="#alerts" data-design-text-token="label-md" class="font-label text-label-md text-primary">See All</a>
+        </div>
+
+        <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-high-risk-container text-on-high-risk-container font-label text-label-sm">Verified Incident</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-secondary tabular-nums">14m ago</span>
+          </div>
+          <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Fake UPI Screenshot</h3>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary">Ranganathan St Zone · ~450 m · 3 reports</p>
+        </article>
+
+        <article class="bg-surface-card border border-outline-variant rounded-md p-gutter-md shadow-sm flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">Under Review</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-text-secondary tabular-nums">42m ago</span>
+          </div>
+          <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Payment Not Received</h3>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-text-secondary">Pondy Bazaar Zone · ~900 m · 2 reports</p>
+        </article>
+      </section>
+
+      <!-- Neighbourhood Safety Tip -->
+      <section class="bg-info-container border border-info/30 rounded-md p-gutter-md flex items-start gap-gutter-sm">
+        <span class="material-symbols-outlined text-[20px] text-on-info-container shrink-0" aria-hidden="true">tips_and_updates</span>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-on-info-container">
+          Safety Tip: Never share your UPI PIN or OTP to &#34;receive&#34; a refund.
+        </p>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav aria-label="Mobile Navigation" class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-surface-card border-t border-outline-variant px-gutter-sm py-2 grid grid-cols-5 items-center z-30">
+      <a href="#home" class="flex flex-col items-center gap-0.5 text-primary py-1">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">home</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+      </a>
+      <a href="#alerts" class="flex flex-col items-center gap-0.5 text-text-secondary py-1">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">notifications</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Alerts</span>
+      </a>
+      <a href="#report" class="flex flex-col items-center gap-0.5 -mt-4">
+        <span class="w-12 h-12 rounded-full bg-high-risk text-on-high-risk shadow-md flex items-center justify-center">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">add_alert</span>
+        </span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-high-risk">Report</span>
+      </a>
+      <a href="#map" class="flex flex-col items-center gap-0.5 text-text-secondary py-1">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">map</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Map</span>
+      </a>
+      <a href="#profile" class="flex flex-col items-center gap-0.5 text-text-secondary py-1">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">person</span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Profile</span>
+      </a>
+    </nav>
+  </div>
+
+
+
+</body></html>
