@@ -1,0 +1,141 @@
+import uuid
+from datetime import UTC, datetime
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.security import TokenClaims, UserContext, get_current_user, get_token_claims
+from app.db.models import AccountStatus, User, UserDevice
+from app.db.session import get_db
+from app.schemas.schemas import (
+    DeviceResponse,
+    RegisterDeviceRequest,
+    SessionResponse,
+    UpdateMeRequest,
+    UserMeResponse,
+)
+
+router = APIRouter(prefix="/auth", tags=["Authentication"])
+
+
+@router.post("/session", response_model=SessionResponse, summary="Resolve authenticated session")
+async def resolve_session(
+    claims: TokenClaims = Depends(get_token_claims),
+    db: AsyncSession = Depends(get_db),
+) -> SessionResponse:
+    result = await db.execute(select(User).where(User.firebase_uid == claims.firebase_uid, User.deleted_at.is_(None)))
+    user = result.scalar_one_or_none()
+    if user is None:
+        return SessionResponse(authenticated=True, onboarding_required=True)
+    if user.status != AccountStatus.ACTIVE:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account is suspended.")
+
+    user.last_login_at = datetime.now(UTC)
+    await db.commit()
+    return SessionResponse(
+        authenticated=True,
+        onboarding_required=False,
+        user_id=user.id,
+        role=user.role,
+        merchant_id=user.merchant_id,
+        full_name=user.full_name,
+        preferred_language=user.preferred_language,
+    )
+
+
+@router.get("/me", response_model=UserMeResponse, summary="Get current authenticated user")
+async def get_me(
+    current_user: UserContext = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> UserMeResponse:
+    user = await db.get(User, current_user.user_id)
+    if user is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found.")
+    return UserMeResponse(
+        user_id=user.id,
+        firebase_uid=user.firebase_uid,
+        role=user.role,
+        merchant_id=user.merchant_id,
+        full_name=user.full_name,
+        phone_e164=user.phone_e164,
+        email=user.email,
+        preferred_language=user.preferred_language,
+        status=user.status,
+    )
+
+
+@router.patch("/me", response_model=UserMeResponse, summary="Update current user profile")
+async def update_me(
+    payload: UpdateMeRequest,
+    current_user: UserContext = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> UserMeResponse:
+    user = await db.get(User, current_user.user_id)
+    if user is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found.")
+    if payload.full_name is not None:
+        user.full_name = payload.full_name
+    if payload.preferred_language is not None:
+        user.preferred_language = payload.preferred_language
+    await db.commit()
+    await db.refresh(user)
+    return UserMeResponse(
+        user_id=user.id,
+        firebase_uid=user.firebase_uid,
+        role=user.role,
+        merchant_id=user.merchant_id,
+        full_name=user.full_name,
+        phone_e164=user.phone_e164,
+        email=user.email,
+        preferred_language=user.preferred_language,
+        status=user.status,
+    )
+
+
+@router.post("/devices", response_model=DeviceResponse, status_code=status.HTTP_201_CREATED)
+async def register_device(
+    payload: RegisterDeviceRequest,
+    current_user: UserContext = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> DeviceResponse:
+    existing = await db.execute(select(UserDevice).where(UserDevice.fcm_token == payload.fcm_token))
+    device = existing.scalar_one_or_none()
+    if device is not None:
+        device.user_id = current_user.user_id
+        device.merchant_id = current_user.merchant_id
+        device.platform = payload.platform
+        device.app_version = payload.app_version
+        device.is_active = True
+        device.last_seen_at = datetime.now(UTC)
+    else:
+        device = UserDevice(
+            user_id=current_user.user_id,
+            merchant_id=current_user.merchant_id,
+            fcm_token=payload.fcm_token,
+            platform=payload.platform,
+            app_version=payload.app_version,
+            is_active=True,
+        )
+        db.add(device)
+    await db.commit()
+    await db.refresh(device)
+    return DeviceResponse(
+        id=device.id,
+        platform=device.platform,
+        app_version=device.app_version,
+        is_active=device.is_active,
+    )
+
+
+@router.delete("/devices/{device_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def deactivate_device(
+    device_id: uuid.UUID,
+    current_user: UserContext = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> None:
+    device = await db.get(UserDevice, device_id)
+    if device is None or device.user_id != current_user.user_id:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Device not found.")
+    device.is_active = False
+    await db.commit()

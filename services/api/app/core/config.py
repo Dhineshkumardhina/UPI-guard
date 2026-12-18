@@ -1,0 +1,61 @@
+from functools import lru_cache
+from typing import Literal
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+        case_sensitive=False,
+    )
+
+    app_name: str = "UPI Guard 2.0 Core API"
+    app_version: str = "2.0.0"
+    app_env: Literal["development", "test", "staging", "production"] = "development"
+    app_host: str = "0.0.0.0"
+    app_port: int = 8000
+    log_level: str = "INFO"
+
+    cors_origins: str = "http://localhost:5173"
+
+    # PostgreSQL + PostGIS (psycopg v3 async driver)
+    database_url: str = "postgresql+psycopg://upi_guard:upi_guard_dev_password@localhost:5433/upi_guard"
+
+    # Auth & Cryptographic Secrets (MUST be overridden via env in staging/production)
+    firebase_project_id: str = ""
+    jwt_dev_secret: str = Field(
+        default="dev-only-insecure-secret-change-in-prod-32chars",
+        min_length=32,
+    )
+    utr_hash_pepper: str = Field(
+        default="dev-only-utr-pepper-change-in-prod-32chars",
+        min_length=32,
+    )
+    evidence_signing_secret: str = Field(
+        default="dev-only-evidence-signing-secret-32chars",
+        min_length=32,
+    )
+
+    # Supabase Storage (optional in local dev; signed URLs fall back to HMAC tokens in dev/test)
+    supabase_url: str = ""
+    supabase_service_role_key: str = ""
+    supabase_evidence_bucket: str = "incident-evidence"
+    evidence_max_size_bytes: int = 5 * 1024 * 1024  # 5 MB
+
+    # Rate Limiting
+    rate_limit_enabled: bool = True
+    rate_limit_default_per_minute: int = 120
+    rate_limit_incident_per_hour: int = 20
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
