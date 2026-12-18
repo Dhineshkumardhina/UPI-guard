@@ -9,6 +9,7 @@ from app.api.v1 import (
     health,
     incidents,
     merchants,
+    notifications,
     trust,
 )
 
@@ -21,4 +22,5 @@ api_v1_router.include_router(evidence.router)
 api_v1_router.include_router(geospatial.router)
 api_v1_router.include_router(trust.router)
 api_v1_router.include_router(alerts.router)
+api_v1_router.include_router(notifications.router)
 api_v1_router.include_router(admin.router)
