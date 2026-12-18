@@ -1,0 +1,34 @@
+{
+  "engine": "geospatial_fraud_correlation_engine",
+  "evaluated_at_utc": "2026-12-18T14:07:36.256627+00:00",
+  "evaluated_on_synthetic_data": true,
+  "synthetic_data_warning": "Evaluated on synthetic Chennai geospatial benchmark data. Clustering quality is measured separately from incident classification.",
+  "total_input_incidents": 17,
+  "deduplicated_incidents": 16,
+  "clusters_detected": 3,
+  "clustering_metrics": {
+    "adjusted_rand_index": 1.0,
+    "normalized_mutual_information": 1.0,
+    "homogeneity": 1.0,
+    "completeness": 1.0,
+    "v_measure": 1.0,
+    "silhouette_score": 0.734,
+    "noise_false_link_rate": 0.0
+  },
+  "duplicate_detection_metrics": {
+    "expected_duplicates": 1,
+    "detected_duplicates": 1,
+    "precision": 1.0,
+    "recall": 1.0
+  },
+  "config_used": {
+    "max_distance_meters": 1500.0,
+    "time_window_hours": 72.0,
+    "min_similarity_threshold": 0.35,
+    "dbscan_eps": 0.52,
+    "dbscan_min_samples": 2,
+    "duplicate_distance_meters": 150.0,
+    "duplicate_window_minutes": 20.0,
+    "privacy_grid_meters": 500.0
+  }
+}

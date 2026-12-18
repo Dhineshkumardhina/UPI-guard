@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 
 from app.api.behaviour import router as behaviour_router
+from app.api.geospatial import router as geospatial_router
 from app.core.config import get_settings
 from app.engines.behaviour.inference import behaviour_engine
 
@@ -28,6 +29,7 @@ def create_app() -> FastAPI:
         }
 
     app.include_router(behaviour_router)
+    app.include_router(geospatial_router)
     return app
 
 
