@@ -1,5 +1,6 @@
 from fastapi import FastAPI
 
+from app.api.ai import router as ai_router
 from app.api.behaviour import router as behaviour_router
 from app.api.geospatial import router as geospatial_router
 from app.api.predictive import router as predictive_router
@@ -34,6 +35,7 @@ def create_app() -> FastAPI:
     app.include_router(geospatial_router)
     app.include_router(trust_router)
     app.include_router(predictive_router)
+    app.include_router(ai_router)
     return app
 
 

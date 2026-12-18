@@ -23,6 +23,13 @@ class Settings(BaseSettings):
     )
     model_artifact_dir: str = str(Path(__file__).resolve().parents[2] / "artifacts")
 
+    # Gemini AI (Backend-only — never exposed to web/mobile clients)
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-2.5-flash"
+    ai_timeout_seconds: float = 15.0
+    ai_max_retries: int = 2
+    ai_rate_limit_per_minute: int = 30
+
 
 @lru_cache
 def get_settings() -> Settings:
