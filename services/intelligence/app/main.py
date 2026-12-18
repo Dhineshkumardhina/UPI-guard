@@ -1,0 +1,34 @@
+from fastapi import FastAPI
+
+from app.api.behaviour import router as behaviour_router
+from app.core.config import get_settings
+from app.engines.behaviour.inference import behaviour_engine
+
+
+def create_app() -> FastAPI:
+    settings = get_settings()
+    app = FastAPI(
+        title=settings.app_name,
+        version=settings.app_version,
+        description=(
+            "Internal Fraud Intelligence Service for UPI Guard 2.0. "
+            "Engine A (Behaviour Intelligence) provides strictly advisory incident "
+            "characteristic classification and explainability for human reviewers."
+        ),
+    )
+
+    @app.get("/internal/v1/health", tags=["Health"])
+    async def health() -> dict[str, object]:
+        info = behaviour_engine.get_model_info()
+        return {
+            "status": "ok",
+            "service": settings.app_name,
+            "model_version": info.model_version,
+            "trained_on_synthetic_data": info.trained_on_synthetic_data,
+        }
+
+    app.include_router(behaviour_router)
+    return app
+
+
+app = create_app()
