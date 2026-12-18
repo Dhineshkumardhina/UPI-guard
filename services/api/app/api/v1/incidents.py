@@ -337,3 +337,75 @@ async def soft_delete_incident(
         merchant_id=inc.merchant_id,
     )
     await db.commit()
+
+
+@router.post(
+    "/{incident_id}/analyze",
+    summary="Invoke Engine A (Behaviour Intelligence) and persist incident_analysis in PostgreSQL",
+)
+async def analyze_incident_via_intelligence(
+    incident_id: uuid.UUID,
+    request: Request,
+    current_user: UserContext = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    from app.clients.intelligence_client import IntelligenceClient, IntelligenceServiceError
+    from app.db.models import ConfidenceBand, IncidentAnalysis
+
+    inc = await db.get(FraudIncident, incident_id)
+    if inc is None or inc.deleted_at is not None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Incident not found.")
+    if current_user.role in (UserRole.MERCHANT_OWNER, UserRole.MERCHANT_STAFF):
+        if inc.merchant_id != current_user.merchant_id:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied.")
+
+    client = IntelligenceClient()
+    try:
+        intel = await client.analyze_behaviour(
+            {
+                "incident_id": str(inc.id),
+                "description": inc.description,
+                "amount_inr": (inc.amount_paise / 100.0) if inc.amount_paise else None,
+                "occurred_hour": inc.occurred_at.hour,
+                "has_utr": inc.utr_masked is not None,
+                "utr_valid_format": inc.utr_masked is not None,
+            }
+        )
+    except IntelligenceServiceError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=str(exc)) from exc
+
+    analysis = IncidentAnalysis(
+        incident_id=inc.id,
+        engine_version=str(intel.get("model_version", "behaviour-v1"))[:32],
+        model_name="behaviour-engine-a",
+        suggested_category_code=str(intel.get("predicted_category")),
+        suggested_technique=str(intel.get("predicted_category_label")),
+        advisory_confidence=ConfidenceBand(str(intel.get("confidence_band", "medium"))),
+        tampering_cues_en=list(intel.get("behaviour_patterns", [])),
+        tampering_cues_ta=[],
+        behavioural_signals={
+            "confidence_score": intel.get("confidence_score"),
+            "top_explanations": intel.get("top_explanations", []),
+        },
+        sensitive_data_detected=bool(
+            (intel.get("evidence_assessment") or {}).get("sensitive_credential_warning")
+        ),
+        sensitive_data_warning_en=(intel.get("evidence_assessment") or {}).get(
+            "sensitive_credential_warning"
+        ),
+        summary_en=str(intel.get("advisory_disclaimer", "Advisory analysis completed.")),
+        summary_ta="ஆலோசனை பகுப்பாய்வு முடிந்தது.",
+    )
+    db.add(analysis)
+    await write_audit_log(
+        db,
+        request=request,
+        actor=current_user,
+        action="incident.analyzed",
+        resource_type="incident_analysis",
+        resource_id=inc.id,
+        merchant_id=inc.merchant_id,
+        metadata={"predicted_category": intel.get("predicted_category")},
+    )
+    await db.commit()
+    return {"analysis_id": str(analysis.id), "incident_id": str(inc.id), "intelligence": intel}

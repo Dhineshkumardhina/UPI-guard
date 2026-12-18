@@ -1,12 +1,16 @@
+import time
 import uuid
 from datetime import UTC, datetime
 
+import jwt
 from fastapi import APIRouter, Depends, HTTPException, status
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import Settings, get_settings
 from app.core.security import TokenClaims, UserContext, get_current_user, get_token_claims
-from app.db.models import AccountStatus, User, UserDevice
+from app.db.models import AccountStatus, User, UserDevice, UserRole
 from app.db.session import get_db
 from app.schemas.schemas import (
     DeviceResponse,
@@ -17,6 +21,69 @@ from app.schemas.schemas import (
 )
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
+
+
+class DevTokenRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    subject: str = Field(min_length=3, max_length=128)
+    role: UserRole = UserRole.MERCHANT_OWNER
+    email: str | None = None
+    phone: str | None = None
+    full_name: str | None = None
+    mfa_verified: bool = False
+
+
+class DevTokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    expires_in: int = 3600
+
+
+@router.post(
+    "/dev-token",
+    response_model=DevTokenResponse,
+    summary="Issue signed development JWT (strictly disabled in staging/production)",
+)
+async def issue_dev_token(
+    payload: DevTokenRequest,
+    db: AsyncSession = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+) -> DevTokenResponse:
+    if settings.app_env not in ("development", "test"):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found.")
+
+    # Auto-provision admin/reviewer dev user when requested in local development
+    if payload.role in (UserRole.ADMIN, UserRole.REVIEWER):
+        existing = (
+            await db.execute(select(User).where(User.firebase_uid == payload.subject))
+        ).scalar_one_or_none()
+        if existing is None:
+            db.add(
+                User(
+                    firebase_uid=payload.subject,
+                    merchant_id=None,
+                    role=payload.role,
+                    full_name=payload.full_name or "A. Kavitha",
+                    email=payload.email or "kavitha.ops@upiguard.dev",
+                    preferred_language="en",
+                    status=AccountStatus.ACTIVE,
+                )
+            )
+            await db.commit()
+
+    token = jwt.encode(
+        {
+            "sub": payload.subject,
+            "email": payload.email,
+            "phone_number": payload.phone,
+            "mfa_verified": payload.mfa_verified,
+            "exp": int(time.time()) + 3600,
+        },
+        settings.jwt_dev_secret,
+        algorithm="HS256",
+    )
+    return DevTokenResponse(access_token=token)
 
 
 @router.post("/session", response_model=SessionResponse, summary="Resolve authenticated session")

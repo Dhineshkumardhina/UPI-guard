@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AlertCircle, ArrowLeft, Phone, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/auth/AuthContext';
-import { DevFixtureNotice } from '@/components/ui/StateViews';
 
 export function LoginPage() {
   const { loginMerchant } = useAuth();
@@ -13,6 +12,7 @@ export function LoginPage() {
   const [phone, setPhone] = useState('+91 98401 22419');
   const [otp, setOtp] = useState('');
   const [otpSent, setOtpSent] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleRequestOtp = (e: React.FormEvent) => {
@@ -25,15 +25,22 @@ export function LoginPage() {
     setOtpSent(true);
   };
 
-  const handleVerify = (e: React.FormEvent) => {
+  const handleVerify = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!/^[0-9]{6}$/.test(otp.trim())) {
-      setError('Enter any 6-digit verification code for the dev fixture session.');
+      setError('Enter your 6-digit verification code.');
       return;
     }
     setError(null);
-    loginMerchant(phone);
-    navigate(from, { replace: true });
+    setSubmitting(true);
+    try {
+      await loginMerchant(phone);
+      navigate(from, { replace: true });
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Unable to sign in.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -59,8 +66,6 @@ export function LoginPage() {
               </p>
             </div>
           </div>
-
-          <DevFixtureNotice compact />
 
           {error ? (
             <div
@@ -116,9 +121,10 @@ export function LoginPage() {
               </label>
               <button
                 type="submit"
-                className="w-full min-h-[44px] rounded-lg bg-primary text-on-primary text-sm font-semibold shadow-sm hover:bg-on-primary-container transition-colors"
+                disabled={submitting}
+                className="w-full min-h-[44px] rounded-lg bg-primary text-on-primary text-sm font-semibold shadow-sm hover:bg-on-primary-container transition-colors disabled:opacity-50"
               >
-                Verify &amp; Open Merchant Portal
+                {submitting ? 'Verifying...' : 'Verify & Open Merchant Portal'}
               </button>
               <button
                 type="button"

@@ -51,6 +51,11 @@ class Settings(BaseSettings):
     rate_limit_default_per_minute: int = 120
     rate_limit_incident_per_hour: int = 20
 
+    # Internal Intelligence Service (Engines A-D + Gemini AI)
+    intelligence_service_url: str = "http://127.0.0.1:8001"
+    intelligence_internal_token: str = "dev-only-internal-service-token-change-in-prod"
+    intelligence_timeout_seconds: float = 15.0
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]

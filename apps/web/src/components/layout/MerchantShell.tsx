@@ -16,7 +16,6 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '@/auth/AuthContext';
-import { DevFixtureNotice } from '@/components/ui/StateViews';
 
 const MERCHANT_NAV_PRIMARY = [
   { to: '/merchant/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -245,7 +244,6 @@ export function MerchantShell() {
         </header>
 
         <main className="p-4 lg:p-6 flex flex-col gap-5 max-w-7xl w-full mx-auto">
-          <DevFixtureNotice compact />
           <Outlet context={{ searchTerm }} />
         </main>
       </div>

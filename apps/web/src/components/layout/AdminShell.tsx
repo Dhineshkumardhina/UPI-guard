@@ -15,7 +15,6 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '@/auth/AuthContext';
-import { DevFixtureNotice } from '@/components/ui/StateViews';
 
 const ADMIN_NAV_ITEMS = [
   { to: '/admin/overview', label: 'Admin Overview', icon: Activity },
@@ -157,7 +156,6 @@ export function AdminShell() {
         </header>
 
         <main className="p-4 lg:p-6 flex flex-col gap-5 max-w-7xl w-full mx-auto">
-          <DevFixtureNotice compact />
           <Outlet />
         </main>
       </div>

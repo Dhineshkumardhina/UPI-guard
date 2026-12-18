@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AlertCircle, ArrowLeft, KeyRound, Lock, Shield } from 'lucide-react';
 import { useAuth } from '@/auth/AuthContext';
-import { DevFixtureNotice } from '@/components/ui/StateViews';
 
 export function AdminLoginPage() {
   const { loginAdmin } = useAuth();
@@ -13,16 +12,17 @@ export function AdminLoginPage() {
   const [email, setEmail] = useState('kavitha.ops@upiguard.dev');
   const [password, setPassword] = useState('');
   const [mfaCode, setMfaCode] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.includes('@')) {
       setError('Enter a valid reviewer or administrator email address.');
       return;
     }
     if (password.length < 6) {
-      setError('Enter your admin password (minimum 6 characters in dev fixture mode).');
+      setError('Enter your admin password (minimum 6 characters).');
       return;
     }
     if (!/^[0-9]{6}$/.test(mfaCode.trim())) {
@@ -30,8 +30,15 @@ export function AdminLoginPage() {
       return;
     }
     setError(null);
-    loginAdmin(email);
-    navigate(from, { replace: true });
+    setSubmitting(true);
+    try {
+      await loginAdmin(email);
+      navigate(from, { replace: true });
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Unable to authenticate admin.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -57,8 +64,6 @@ export function AdminLoginPage() {
               </p>
             </div>
           </div>
-
-          <DevFixtureNotice compact />
 
           {error ? (
             <div
@@ -113,9 +118,10 @@ export function AdminLoginPage() {
 
             <button
               type="submit"
-              className="mt-1 w-full min-h-[44px] rounded-lg bg-deep-navy text-on-deep-navy text-sm font-semibold shadow-sm hover:bg-primary transition-colors"
+              disabled={submitting}
+              className="mt-1 w-full min-h-[44px] rounded-lg bg-deep-navy text-on-deep-navy text-sm font-semibold shadow-sm hover:bg-primary transition-colors disabled:opacity-50"
             >
-              Sign In to Admin Console
+              {submitting ? 'Verifying MFA & Signing In...' : 'Sign In to Admin Console'}
             </button>
           </form>
         </div>

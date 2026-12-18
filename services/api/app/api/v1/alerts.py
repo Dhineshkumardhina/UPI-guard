@@ -16,6 +16,42 @@ router = APIRouter(prefix="/alerts", tags=["Community Alerts"])
 
 
 @router.get(
+    "",
+    response_model=list[AlertResponse],
+    summary="List all alerts (drafts, published, retracted) for admin/reviewer console",
+)
+async def list_all_alerts(
+    _: UserContext = Depends(require_roles(UserRole.REVIEWER, UserRole.ADMIN, require_mfa=True)),
+    db: AsyncSession = Depends(get_db),
+) -> list[AlertResponse]:
+    rows = (
+        await db.execute(
+            select(CommunityAlert, IncidentCategory.code)
+            .join(IncidentCategory, IncidentCategory.id == CommunityAlert.category_id)
+            .order_by(CommunityAlert.created_at.desc())
+            .limit(50)
+        )
+    ).all()
+    return [
+        AlertResponse(
+            id=a.id,
+            category_code=cat_code,
+            title_en=a.title_en,
+            title_ta=a.title_ta,
+            body_en=a.body_en,
+            body_ta=a.body_ta,
+            severity=a.severity,
+            status=a.status,
+            radius_meters=a.radius_meters,
+            zone_code=a.zone_code,
+            published_at=a.published_at,
+            expires_at=a.expires_at,
+        )
+        for a, cat_code in rows
+    ]
+
+
+@router.get(
     "/nearby",
     response_model=list[AlertResponse],
     summary="PostGIS ST_DWithin query returning active published alerts near merchant",

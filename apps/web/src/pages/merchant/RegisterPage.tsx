@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AlertCircle, ArrowLeft, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/auth/AuthContext';
-import { DevFixtureNotice } from '@/components/ui/StateViews';
 
 export function RegisterPage() {
   const { registerMerchant } = useAuth();
@@ -16,6 +15,8 @@ export function RegisterPage() {
   const [pinCode, setPinCode] = useState('');
   const [phone, setPhone] = useState('');
   const [acceptedSafety, setAcceptedSafety] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const validate = () => {
@@ -35,19 +36,27 @@ export function RegisterPage() {
     return Object.keys(next).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate()) return;
-    registerMerchant({
-      fullName: fullName.trim(),
-      shopName: shopName.trim(),
-      category,
-      zone: zone.trim(),
-      city: city.trim(),
-      pinCode: pinCode.trim(),
-      phone: phone.trim(),
-    });
-    navigate('/merchant/dashboard', { replace: true });
+    setSubmitting(true);
+    setSubmitError(null);
+    try {
+      await registerMerchant({
+        fullName: fullName.trim(),
+        shopName: shopName.trim(),
+        category,
+        zone: zone.trim(),
+        city: city.trim(),
+        pinCode: pinCode.trim(),
+        phone: phone.trim(),
+      });
+      navigate('/merchant/dashboard', { replace: true });
+    } catch (err: unknown) {
+      setSubmitError(err instanceof Error ? err.message : 'Unable to register merchant.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -74,7 +83,15 @@ export function RegisterPage() {
             </div>
           </div>
 
-          <DevFixtureNotice compact />
+          {submitError ? (
+            <div
+              role="alert"
+              className="p-3 rounded-lg bg-high-risk-container text-on-high-risk-container text-xs font-medium flex items-center gap-2"
+            >
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{submitError}</span>
+            </div>
+          ) : null}
 
           <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -202,9 +219,10 @@ export function RegisterPage() {
 
             <button
               type="submit"
-              className="mt-2 w-full min-h-[46px] rounded-lg bg-primary text-on-primary text-sm font-semibold shadow-sm hover:bg-on-primary-container transition-colors"
+              disabled={submitting}
+              className="mt-2 w-full min-h-[46px] rounded-lg bg-primary text-on-primary text-sm font-semibold shadow-sm hover:bg-on-primary-container transition-colors disabled:opacity-50"
             >
-              Create Merchant Account (Dev Session)
+              {submitting ? 'Creating Merchant Account...' : 'Create Merchant Account'}
             </button>
           </form>
 
