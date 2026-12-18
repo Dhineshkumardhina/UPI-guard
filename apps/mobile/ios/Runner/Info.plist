@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>en</string>
+    <key>CFBundleDisplayName</key>
+    <string>UPI Guard 2.0</string>
+    <key>CFBundleIdentifier</key>
+    <string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleName</key>
+    <string>upi_guard_mobile</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>2.0.0</string>
+    <key>CFBundleVersion</key>
+    <string>1</string>
+    <key>LSRequiresIPhoneOS</key>
+    <true/>
+    <key>UIBackgroundModes</key>
+    <array>
+        <string>fetch</string>
+        <string>remote-notification</string>
+    </array>
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>UPI Guard uses your approximate shop zone (~500 m generalized) to deliver hyperlocal fraud alerts.</string>
+    <key>NSCameraUsageDescription</key>
+    <string>Capture payment counter screenshots as optional incident evidence. Never capture UPI PINs or OTPs.</string>
+    <key>NSPhotoLibraryUsageDescription</key>
+    <string>Select payment screenshots from your gallery as optional incident evidence.</string>
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeRole</key>
+            <string>Editor</string>
+            <key>CFBundleURLName</key>
+            <string>in.upiguard.app</string>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>upiguard</string>
+            </array>
+        </dict>
+    </array>
+</dict>
+</plist>

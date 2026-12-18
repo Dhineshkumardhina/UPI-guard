@@ -1,0 +1,13 @@
+.dart_tool/
+.packages
+build/
+.env
+.env.*
+!.env.example
+# Never commit Firebase secret configs or signing keys
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
