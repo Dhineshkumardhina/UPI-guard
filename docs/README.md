@@ -4,7 +4,13 @@ Welcome to the engineering documentation for **UPI Guard 2.0**.
 
 ## Documents
 - [**Repository Audit & v1 Migration Strategy**](REPOSITORY_AUDIT.md)
-- [**System Architecture**](ARCHITECTURE.md)
+- [**Architecture Overview**](ARCHITECTURE.md)
+- [**Detailed Technical Architecture (`docs/architecture/`)**](architecture/system-architecture.md)
+  - [System Architecture](architecture/system-architecture.md)
+  - [Database Design (PostgreSQL + PostGIS)](architecture/database-design.md)
+  - [REST & Internal API Specification](architecture/api-specification.md)
+  - [Security & Privacy Architecture](architecture/security-architecture.md)
+  - [End-to-End Data Flows](architecture/data-flow.md)
 - [**Environment Variable Conventions**](ENVIRONMENT_VARIABLES.md)
 - [**Development & Testing Guidelines**](DEVELOPMENT_AND_TESTING.md)
 - [**Development Roadmap**](ROADMAP.md)
