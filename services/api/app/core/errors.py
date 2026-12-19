@@ -56,7 +56,7 @@ def register_exception_handlers(app: FastAPI) -> None:
         ]
         return _problem_response(
             request=request,
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             title="Validation Error",
             detail="One or more request fields failed validation.",
             errors=formatted,

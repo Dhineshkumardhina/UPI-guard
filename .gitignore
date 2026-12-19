@@ -6,3 +6,19 @@ coverage/
 *.log
 .env*
 !.env.example
+!.env*.example
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Playwright & test reports
+playwright-report/
+test-results/
+
+# Local database backups
+backups/

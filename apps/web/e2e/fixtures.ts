@@ -83,6 +83,7 @@ export async function loginAdminViaUI(page: Page, email = 'kavitha.ops@upiguard.
 export const test = base.extend<{ monitors: BrowserMonitors }>({
   monitors: async ({ page }, use) => {
     const monitors = attachBrowserMonitors(page);
+    // eslint-disable-next-line react-hooks/rules-of-hooks
     await use(monitors);
   },
 });

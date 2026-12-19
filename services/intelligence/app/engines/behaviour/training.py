@@ -5,6 +5,7 @@ Run via:
     python -m app.engines.behaviour.training
 """
 
+import inspect
 import json
 from datetime import UTC, datetime
 from pathlib import Path
@@ -29,6 +30,11 @@ MODEL_VERSION = "behaviour-v1.0.0-synthetic-baseline"
 
 
 def build_candidate_models(random_seed: int = 42) -> dict[str, Pipeline]:
+    lr_reg_kwargs = (
+        {"alpha": 1.0 / 1.5}
+        if "alpha" in inspect.signature(LogisticRegression).parameters
+        else {"C": 1.5}
+    )
     return {
         "logistic_regression": Pipeline(
             [
@@ -37,8 +43,8 @@ def build_candidate_models(random_seed: int = 42) -> dict[str, Pipeline]:
                     "classifier",
                     LogisticRegression(
                         max_iter=1000,
-                        C=1.5,
                         random_state=random_seed,
+                        **lr_reg_kwargs,
                     ),
                 ),
             ]
