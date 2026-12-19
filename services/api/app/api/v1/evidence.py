@@ -8,7 +8,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import Settings, get_settings
 from app.core.security import (
     UserContext,
-    create_signed_storage_token,
     enforce_admin_mfa_if_privileged,
     get_current_user,
     require_roles,
@@ -23,6 +22,11 @@ from app.schemas.schemas import (
     EvidenceViewUrlResponse,
 )
 from app.services.audit_service import write_audit_log
+from app.services.evidence_storage import (
+    StorageOperationError,
+    build_safe_object_path,
+    get_evidence_storage,
+)
 
 router = APIRouter(prefix="/incidents/{incident_id}/evidence", tags=["Evidence Management"])
 
@@ -68,8 +72,7 @@ async def request_upload_url(
         )
 
     evidence_id = uuid.uuid4()
-    ext = MIME_TO_EXT[payload.mime_type]
-    object_path = f"{inc.merchant_id}/{inc.id}/{evidence_id}.{ext}"
+    object_path = build_safe_object_path(inc.merchant_id, inc.id, evidence_id, payload.mime_type)
 
     evidence = IncidentEvidence(
         id=evidence_id,
@@ -85,16 +88,15 @@ async def request_upload_url(
     )
     db.add(evidence)
 
-    sig, expires_at = create_signed_storage_token(
-        object_path=object_path,
-        action="PUT",
-        ttl_seconds=300,
-        secret=settings.evidence_signing_secret,
-    )
-    base = settings.supabase_url.rstrip("/") if settings.supabase_url else "https://storage.local"
-    upload_url = (
-        f"{base}/object/upload/sign/{settings.supabase_evidence_bucket}/{object_path}?exp={expires_at}&sig={sig}"
-    )
+    storage = get_evidence_storage(settings)
+    try:
+        upload_url, expires_at = await storage.create_signed_upload_url(
+            bucket=settings.supabase_evidence_bucket,
+            object_path=object_path,
+            ttl_seconds=300,
+        )
+    except StorageOperationError as exc:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)) from exc
 
     await write_audit_log(
         db,
@@ -177,17 +179,37 @@ async def complete_upload(
             status=evidence.status,
         )
 
+    # In staging/production or when async malware scanning is enabled, keep upload quarantined
+    # in PENDING_SCAN until ClamAV finishes scanning (never issue a download URL before clean scan).
+    if settings.evidence_async_malware_scan or settings.app_env in ("staging", "production"):
+        evidence.status = EvidenceStatus.PENDING_SCAN
+        await write_audit_log(
+            db,
+            request=request,
+            actor=current_user,
+            action="evidence.queued_for_scan",
+            resource_type="incident_evidence",
+            resource_id=evidence.id,
+            metadata={"status": evidence.status.value},
+        )
+        await db.commit()
+        return EvidenceViewUrlResponse(
+            evidence_id=evidence.id,
+            view_url="",
+            expires_at=0,
+            status=evidence.status,
+        )
+
     evidence.status = EvidenceStatus.CLEAN
-    sig, expires_at = create_signed_storage_token(
-        object_path=evidence.object_path,
-        action="GET",
-        ttl_seconds=120,
-        secret=settings.evidence_signing_secret,
-    )
-    base = settings.supabase_url.rstrip("/") if settings.supabase_url else "https://storage.local"
-    view_url = (
-        f"{base}/object/sign/{settings.supabase_evidence_bucket}/{evidence.object_path}?exp={expires_at}&sig={sig}"
-    )
+    storage = get_evidence_storage(settings)
+    try:
+        view_url, expires_at = await storage.create_signed_view_url(
+            bucket=evidence.storage_bucket,
+            object_path=evidence.object_path,
+            ttl_seconds=120,
+        )
+    except StorageOperationError as exc:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)) from exc
     await db.commit()
 
     return EvidenceViewUrlResponse(
@@ -225,22 +247,36 @@ async def get_evidence_view_url(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Evidence is quarantined due to sensitive credential exposure (PIN/OTP).",
         )
-    if evidence.status != EvidenceStatus.CLEAN:
+    if evidence.status == EvidenceStatus.INFECTED:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Evidence is blocked because malware was detected.",
+        )
+    if evidence.status == EvidenceStatus.SCAN_FAILED:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Evidence cannot be downloaded because malware scanning failed.",
+        )
+    if evidence.status in (EvidenceStatus.PENDING_UPLOAD, EvidenceStatus.PENDING_SCAN, EvidenceStatus.SCANNING):
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Evidence has not passed upload validation yet.",
+            detail="Evidence is quarantined pending upload validation and malware scanning.",
+        )
+    if evidence.status != EvidenceStatus.CLEAN:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Evidence is no longer available.",
         )
 
-    sig, expires_at = create_signed_storage_token(
-        object_path=evidence.object_path,
-        action="GET",
-        ttl_seconds=120,
-        secret=settings.evidence_signing_secret,
-    )
-    base = settings.supabase_url.rstrip("/") if settings.supabase_url else "https://storage.local"
-    view_url = (
-        f"{base}/object/sign/{settings.supabase_evidence_bucket}/{evidence.object_path}?exp={expires_at}&sig={sig}"
-    )
+    storage = get_evidence_storage(settings)
+    try:
+        view_url, expires_at = await storage.create_signed_view_url(
+            bucket=evidence.storage_bucket,
+            object_path=evidence.object_path,
+            ttl_seconds=120,
+        )
+    except StorageOperationError as exc:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)) from exc
 
     await write_audit_log(
         db,

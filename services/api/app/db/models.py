@@ -63,8 +63,11 @@ class IncidentStatus(enum.StrEnum):
 class EvidenceStatus(enum.StrEnum):
     PENDING_UPLOAD = "pending_upload"
     UPLOADED = "uploaded"
+    PENDING_SCAN = "pending_scan"
     SCANNING = "scanning"
     CLEAN = "clean"
+    INFECTED = "infected"
+    SCAN_FAILED = "scan_failed"
     QUARANTINED_PII = "quarantined_pii"
     DELETED = "deleted"
 

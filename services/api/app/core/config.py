@@ -47,6 +47,10 @@ class Settings(BaseSettings):
     supabase_service_role_key: str = ""
     supabase_evidence_bucket: str = "incident-evidence"
     evidence_max_size_bytes: int = 5 * 1024 * 1024  # 5 MB
+    evidence_async_malware_scan: bool = False
+    clamav_host: str = "clamav"
+    clamav_port: int = 3310
+    clamav_timeout_seconds: float = 10.0
 
     # Rate Limiting (Distributed Redis + Conservative Fallback)
     rate_limit_enabled: bool = True
