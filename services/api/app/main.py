@@ -15,7 +15,7 @@ from app.api.v1.router import api_v1_router
 from app.core.config import get_settings
 from app.core.errors import register_exception_handlers
 from app.core.logging import configure_structured_logging, init_error_monitoring
-from app.core.rate_limit import rate_limiter
+from app.core.rate_limit import extract_client_ip, rate_limiter
 from app.db.session import dispose_engine
 
 SAFE_REQUEST_ID_RE = re.compile(r"^[A-Za-z0-9._-]{1,64}$")
@@ -66,7 +66,7 @@ def create_app() -> FastAPI:
         request.state.request_id = req_id
 
         if settings.rate_limit_enabled and not request.url.path.endswith("/health"):
-            client_key = request.client.host if request.client else "unknown"
+            client_key = extract_client_ip(request, settings.trusted_proxy_list)
             try:
                 rate_limiter.check(
                     f"global:{client_key}",

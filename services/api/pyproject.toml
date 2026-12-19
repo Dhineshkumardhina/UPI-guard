@@ -20,6 +20,7 @@ dependencies = [
     "python-multipart>=0.0.18",
     "PyJWT[crypto]>=2.10.0",
     "firebase-admin>=6.6.0",
+    "redis>=5.2.0",
 ]
 
 [project.optional-dependencies]

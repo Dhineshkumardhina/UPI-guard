@@ -20,6 +20,7 @@ def _prod_settings(*, project_id: str = "upi-guard-prod-proj", check_revoked: bo
         app_env="production",
         firebase_project_id=project_id,
         firebase_check_revoked=check_revoked,
+        redis_url="redis://localhost:6379/0",
         jwt_dev_secret="prod-strong-secret-placeholder-not-dev-32chars",
         utr_hash_pepper="prod-strong-pepper-placeholder-not-dev-32chars",
         evidence_signing_secret="prod-strong-evidence-secret-not-dev-32chars",
