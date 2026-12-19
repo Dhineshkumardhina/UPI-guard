@@ -1,0 +1,121 @@
+services:
+  postgres:
+    image: postgis/postgis:16-3.4-alpine
+    container_name: upi-guard-postgis-prod
+    restart: always
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB must be set}
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER must be set}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}
+    # No public host port exposed in production; internal backend_net only
+    volumes:
+      - postgis_prod_data:/var/lib/postgresql/data
+      - ./init-postgis.sql:/docker-entrypoint-initdb.d/01-init-postgis.sql:ro
+    networks:
+      - backend_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  migrations:
+    build:
+      context: ../../services/api
+      dockerfile: Dockerfile
+    command: ["alembic", "upgrade", "head"]
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      JWT_DEV_SECRET: ${JWT_DEV_SECRET:?JWT_DEV_SECRET must be set}
+      UTR_HASH_PEPPER: ${UTR_HASH_PEPPER:?UTR_HASH_PEPPER must be set}
+      EVIDENCE_SIGNING_SECRET: ${EVIDENCE_SIGNING_SECRET:?EVIDENCE_SIGNING_SECRET must be set}
+      INTELLIGENCE_INTERNAL_TOKEN: ${INTELLIGENCE_INTERNAL_TOKEN:?INTELLIGENCE_INTERNAL_TOKEN must be set}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - backend_net
+    restart: "no"
+
+  intelligence:
+    build:
+      context: ../../services/intelligence
+      dockerfile: Dockerfile
+    container_name: upi-guard-intelligence-prod
+    restart: always
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      INTELLIGENCE_INTERNAL_TOKEN: ${INTELLIGENCE_INTERNAL_TOKEN:?INTELLIGENCE_INTERNAL_TOKEN must be set}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+    # No public host port exposed; reachable only by api on backend_net
+    networks:
+      - backend_net
+    read_only: false
+    security_opt:
+      - no-new-privileges:true
+
+  api:
+    build:
+      context: ../../services/api
+      dockerfile: Dockerfile
+    container_name: upi-guard-api-prod
+    restart: always
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      CORS_ORIGINS: ${CORS_ORIGINS:?CORS_ORIGINS must be set to explicit HTTPS origins}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:?FIREBASE_PROJECT_ID must be set}
+      JWT_DEV_SECRET: ${JWT_DEV_SECRET:?JWT_DEV_SECRET must be set}
+      UTR_HASH_PEPPER: ${UTR_HASH_PEPPER:?UTR_HASH_PEPPER must be set}
+      EVIDENCE_SIGNING_SECRET: ${EVIDENCE_SIGNING_SECRET:?EVIDENCE_SIGNING_SECRET must be set}
+      SUPABASE_URL: ${SUPABASE_URL:-}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-}
+      INTELLIGENCE_SERVICE_URL: http://intelligence:8001
+      INTELLIGENCE_INTERNAL_TOKEN: ${INTELLIGENCE_INTERNAL_TOKEN:?INTELLIGENCE_INTERNAL_TOKEN must be set}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrations:
+        condition: service_completed_successfully
+      intelligence:
+        condition: service_healthy
+    networks:
+      - backend_net
+      - edge_net
+    security_opt:
+      - no-new-privileges:true
+
+  web:
+    build:
+      context: ../../apps/web
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: /api/v1
+    container_name: upi-guard-web-prod
+    restart: always
+    ports:
+      # Bind behind TLS-terminating reverse proxy / load balancer (Caddy / Cloudflare / AWS ALB)
+      - "127.0.0.1:${WEB_HTTP_PORT:-8080}:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - edge_net
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  backend_net:
+    driver: bridge
+    internal: true
+  edge_net:
+    driver: bridge
+
+volumes:
+  postgis_prod_data:

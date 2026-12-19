@@ -29,6 +29,8 @@ class Settings(BaseSettings):
     ai_timeout_seconds: float = 15.0
     ai_max_retries: int = 2
     ai_rate_limit_per_minute: int = 30
+    log_level: str = "INFO"
+    sentry_dsn: str = ""
 
     @model_validator(mode="after")
     def validate_production_secrets(self) -> "Settings":

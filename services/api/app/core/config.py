@@ -56,6 +56,9 @@ class Settings(BaseSettings):
     intelligence_internal_token: str = "dev-only-internal-service-token-change-in-prod"
     intelligence_timeout_seconds: float = 15.0
 
+    # Observability / Error Monitoring (optional; never sends PII)
+    sentry_dsn: str = ""
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
