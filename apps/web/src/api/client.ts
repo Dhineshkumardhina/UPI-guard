@@ -51,18 +51,33 @@ export async function apiRequest<T>(
     headers['Content-Type'] = 'application/json';
   }
 
-  const res = await fetch(`${API_BASE_URL}${path}`, {
-    method,
-    headers,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE_URL}${path}`, {
+      method,
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    throw new ApiError('Unable to reach UPI Guard API server. Verify backend is running.', 0);
+  }
 
   if (res.status === 204) {
     return undefined as T;
   }
 
   const text = await res.text();
-  const parsed = text ? (JSON.parse(text) as Record<string, unknown>) : null;
+  let parsed: Record<string, unknown> | null = null;
+  if (text) {
+    try {
+      parsed = JSON.parse(text) as Record<string, unknown>;
+    } catch {
+      if (!res.ok) {
+        throw new ApiError(`Request failed with status ${res.status}`, res.status);
+      }
+      throw new ApiError('Server returned an unexpected non-JSON response.', res.status);
+    }
+  }
 
   if (!res.ok) {
     const detail =

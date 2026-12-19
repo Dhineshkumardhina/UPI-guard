@@ -1,7 +1,22 @@
 import json
 import logging
+import re
 import sys
 from datetime import UTC, datetime
+
+_LOG_SCRUB_PATTERNS = [
+    (re.compile(r"Bearer\s+[A-Za-z0-9._-]+", re.IGNORECASE), "Bearer [REDACTED_TOKEN]"),
+    (re.compile(r"AIza[0-9A-Za-z_-]{20,}"), "[REDACTED_API_KEY]"),
+    (re.compile(r"\b(?:otp|pin|password|secret)\s*[:=]\s*[^\s,;]+", re.IGNORECASE), "[REDACTED_SECRET]"),
+    (re.compile(r"(?:\+91[\s-]?)?[6-9]\d{9}\b"), "[REDACTED_PHONE]"),
+]
+
+
+def scrub_sensitive_log_text(text: str) -> str:
+    out = text
+    for pat, repl in _LOG_SCRUB_PATTERNS:
+        out = pat.sub(repl, out)
+    return out
 
 
 class JsonLogFormatter(logging.Formatter):
@@ -19,13 +34,13 @@ class JsonLogFormatter(logging.Formatter):
             "service": self._service_name,
             "env": self._app_env,
             "logger": record.name,
-            "message": record.getMessage(),
+            "message": scrub_sensitive_log_text(record.getMessage()),
         }
         request_id = getattr(record, "request_id", None)
         if request_id:
             payload["request_id"] = request_id
         if record.exc_info:
-            payload["exception"] = self.formatException(record.exc_info)
+            payload["exception"] = scrub_sensitive_log_text(self.formatException(record.exc_info))
         return json.dumps(payload, default=str)
 
 

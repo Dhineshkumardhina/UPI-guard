@@ -20,7 +20,7 @@ class Settings(BaseSettings):
     app_port: int = 8000
     log_level: str = "INFO"
 
-    cors_origins: str = "http://localhost:5173"
+    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
     # PostgreSQL + PostGIS (psycopg v3 async driver)
     database_url: str = "postgresql+psycopg://upi_guard:upi_guard_dev_password@localhost:5433/upi_guard"

@@ -35,6 +35,8 @@ class AIClassifyResponse(AIClassifyModelOutput):
     prompt_injection_filtered: bool = False
     provider: str
     model: str
+    is_mock_or_fallback: bool = False
+    response_mode: Literal["live_gemini", "mock_or_fallback"] = "live_gemini"
     cannot_override_admin_verification: Literal[True] = True
     advisory_disclaimer: str = AI_ADVISORY_DISCLAIMER
 
@@ -56,6 +58,8 @@ class AISummarizeResponse(AISummarizeModelOutput):
     redactions_applied: list[str] = Field(default_factory=list)
     provider: str
     model: str
+    is_mock_or_fallback: bool = False
+    response_mode: Literal["live_gemini", "mock_or_fallback"] = "live_gemini"
     advisory_disclaimer: str = AI_ADVISORY_DISCLAIMER
 
 
@@ -77,6 +81,8 @@ class AIExplainModelOutput(BaseModel):
 class AIExplainResponse(AIExplainModelOutput):
     provider: str
     model: str
+    is_mock_or_fallback: bool = False
+    response_mode: Literal["live_gemini", "mock_or_fallback"] = "live_gemini"
     advisory_disclaimer: str = AI_ADVISORY_DISCLAIMER
 
 
@@ -104,6 +110,8 @@ class AISimilarSummaryResponse(AISimilarSummaryModelOutput):
     redactions_applied: list[str] = Field(default_factory=list)
     provider: str
     model: str
+    is_mock_or_fallback: bool = False
+    response_mode: Literal["live_gemini", "mock_or_fallback"] = "live_gemini"
     advisory_disclaimer: str = AI_ADVISORY_DISCLAIMER
 
 
@@ -123,6 +131,8 @@ class AISafetyModelOutput(BaseModel):
 class AISafetyResponse(AISafetyModelOutput):
     provider: str
     model: str
+    is_mock_or_fallback: bool = False
+    response_mode: Literal["live_gemini", "mock_or_fallback"] = "live_gemini"
     advisory_disclaimer: str = AI_ADVISORY_DISCLAIMER
 
 
@@ -148,5 +158,7 @@ class AIInvestigationResponse(AIInvestigationModelOutput):
     prompt_injection_filtered: bool = False
     provider: str
     model: str
+    is_mock_or_fallback: bool = False
+    response_mode: Literal["live_gemini", "mock_or_fallback"] = "live_gemini"
     cannot_override_admin_verification: Literal[True] = True
     advisory_disclaimer: str = AI_ADVISORY_DISCLAIMER

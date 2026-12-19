@@ -36,6 +36,15 @@ class IntelligenceAIService:
     def __init__(self, provider: LLMProvider) -> None:
         self._provider = provider
 
+    def _provider_meta(self) -> dict[str, object]:
+        is_mock = self._provider.provider_name != "google-gemini"
+        return {
+            "provider": self._provider.provider_name,
+            "model": self._provider.model_name,
+            "is_mock_or_fallback": is_mock,
+            "response_mode": "mock_or_fallback" if is_mock else "live_gemini",
+        }
+
     def classify_incident(self, req: AIClassifyRequest) -> AIClassifyResponse:
         wrapped, redactions, injected = prepare_untrusted_prompt_data(req.description)
         safe_zone = sanitize_short_field(req.zone_code) if req.zone_code else "unspecified"
@@ -55,8 +64,7 @@ class IntelligenceAIService:
             **out.model_dump(),
             redactions_applied=redactions,
             prompt_injection_filtered=injected,
-            provider=self._provider.provider_name,
-            model=self._provider.model_name,
+            **self._provider_meta(),
         )
 
     def summarize_incident(self, req: AISummarizeRequest) -> AISummarizeResponse:
@@ -76,8 +84,7 @@ class IntelligenceAIService:
         return AISummarizeResponse(
             **out.model_dump(),
             redactions_applied=redactions,
-            provider=self._provider.provider_name,
-            model=self._provider.model_name,
+            **self._provider_meta(),
         )
 
     def generate_explanation(self, req: AIExplainRequest) -> AIExplainResponse:
@@ -99,8 +106,7 @@ class IntelligenceAIService:
         )
         return AIExplainResponse(
             **out.model_dump(),
-            provider=self._provider.provider_name,
-            model=self._provider.model_name,
+            **self._provider_meta(),
         )
 
     def summarize_similar_incidents(self, req: AISimilarSummaryRequest) -> AISimilarSummaryResponse:
@@ -125,8 +131,7 @@ class IntelligenceAIService:
         return AISimilarSummaryResponse(
             **out.model_dump(),
             redactions_applied=sorted(all_redactions),
-            provider=self._provider.provider_name,
-            model=self._provider.model_name,
+            **self._provider_meta(),
         )
 
     def generate_safety_recommendations(self, req: AISafetyRequest) -> AISafetyResponse:
@@ -146,8 +151,7 @@ class IntelligenceAIService:
         )
         return AISafetyResponse(
             **out.model_dump(),
-            provider=self._provider.provider_name,
-            model=self._provider.model_name,
+            **self._provider_meta(),
         )
 
     def assist_investigation(self, req: AIInvestigationRequest) -> AIInvestigationResponse:
@@ -172,6 +176,5 @@ class IntelligenceAIService:
             **out.model_dump(),
             redactions_applied=redactions,
             prompt_injection_filtered=injected,
-            provider=self._provider.provider_name,
-            model=self._provider.model_name,
+            **self._provider_meta(),
         )
