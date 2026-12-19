@@ -44,14 +44,27 @@ class PushNotificationService {
     return settings.authorizationStatus;
   }
 
-  /// Extracts GoRouter deep-link path from an FCM RemoteMessage payload.
+  static const _allowedRoutePrefixes = <String>[
+    '/alerts',
+    '/map',
+    '/report',
+    '/history',
+    '/dashboard',
+    '/notifications',
+  ];
+
+  /// Extracts a strictly allow-listed GoRouter deep-link path from an FCM RemoteMessage payload.
   static String? extractDeepLinkPath(Map<String, dynamic> data) {
-    final alertId = data['alert_id']?.toString();
-    if (alertId != null && alertId.isNotEmpty) {
+    final alertId = data['alert_id']?.toString().trim();
+    if (alertId != null && RegExp(r'^[a-zA-Z0-9_-]{4,64}$').hasMatch(alertId)) {
       return '/alerts/$alertId';
     }
-    final route = data['route']?.toString();
-    if (route != null && route.startsWith('/')) {
+    final route = data['route']?.toString().trim();
+    if (route != null &&
+        route.startsWith('/') &&
+        !route.startsWith('//') &&
+        !route.contains('..') &&
+        _allowedRoutePrefixes.any((prefix) => route == prefix || route.startsWith('$prefix/'))) {
       return route;
     }
     return null;
