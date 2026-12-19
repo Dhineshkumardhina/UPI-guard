@@ -56,6 +56,10 @@ services:
     environment:
       APP_ENV: ${APP_ENV:-production}
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      POSTGRES_APP_USER: ${POSTGRES_APP_USER:-upi_guard_app}
+      POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:?POSTGRES_APP_PASSWORD must be set}
+      FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:?FIREBASE_PROJECT_ID must be set}
+      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
       JWT_DEV_SECRET: ${JWT_DEV_SECRET:?JWT_DEV_SECRET must be set}
       UTR_HASH_PEPPER: ${UTR_HASH_PEPPER:?UTR_HASH_PEPPER must be set}
       EVIDENCE_SIGNING_SECRET: ${EVIDENCE_SIGNING_SECRET:?EVIDENCE_SIGNING_SECRET must be set}
@@ -97,7 +101,8 @@ services:
       APP_ENV: ${APP_ENV:-production}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       CORS_ORIGINS: ${CORS_ORIGINS:?CORS_ORIGINS must be set to explicit HTTPS origins}
-      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      # API connects as least-privilege non-owner role (cannot UPDATE/DELETE/TRUNCATE audit_logs)
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_APP_USER:-upi_guard_app}:${POSTGRES_APP_PASSWORD:?POSTGRES_APP_PASSWORD must be set}@postgres:5432/${POSTGRES_DB}
       REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
       RATE_LIMIT_OUTAGE_POLICY: ${RATE_LIMIT_OUTAGE_POLICY:-degraded_local}
       TRUSTED_PROXY_IPS: ${TRUSTED_PROXY_IPS:-172.16.0.0/12,127.0.0.1}
