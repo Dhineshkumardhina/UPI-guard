@@ -11,6 +11,7 @@ across positive and negative end-to-end scenarios.
 """
 
 import uuid
+from datetime import UTC, datetime, timedelta
 
 import httpx
 import psycopg
@@ -102,9 +103,10 @@ def test_full_stack_merchant_to_admin_to_merchant_alert_with_db_verification():
         assert _count_rows("shops") == 2
         assert _count_rows("merchant_locations") == 2
 
-        # 3. Both Merchants Submit Idempotent Incidents
+        # 3. Both Merchants Submit Idempotent Incidents + Merchant 2 Registers FCM Device
         incident_ids = []
-        for headers, shop_id, lat, lng in merchants:
+        now_iso = datetime.now(UTC).isoformat()
+        for idx, (headers, shop_id, lat, lng) in enumerate(merchants, start=1):
             inc = client.post(
                 f"{API_URL}/incidents",
                 headers={**headers, "Idempotency-Key": str(uuid.uuid4())},
@@ -112,9 +114,9 @@ def test_full_stack_merchant_to_admin_to_merchant_alert_with_db_verification():
                     "shop_id": shop_id,
                     "category_code": "fake_screenshot",
                     "scam_technique": "Edited UPI Success Screen",
-                    "occurred_at": "2026-12-18T12:30:00Z",
+                    "occurred_at": now_iso,
                     "amount_paise": 24000,
-                    "utr_reference": "435219876543",
+                    "utr_reference": f"43521987654{idx}",
                     "description": "Customer showed cropped green UPI success screenshot with no bank SMS.",
                     "latitude": lat,
                     "longitude": lng,
@@ -124,6 +126,17 @@ def test_full_stack_merchant_to_admin_to_merchant_alert_with_db_verification():
             assert inc.status_code == 201, inc.text
             incident_ids.append(inc.json()["id"])
 
+        dev_res = client.post(
+            f"{API_URL}/auth/devices",
+            headers=merchants[1][0],
+            json={
+                "fcm_token": "e2e-live-fcm-token-merchant-2-android-device-001",
+                "platform": "android",
+                "app_version": "2.0.0",
+            },
+        )
+        assert dev_res.status_code == 201, dev_res.text
+        assert _count_rows("user_devices") == 1
         assert _count_rows("fraud_incidents") == 2
 
         # 4. Merchant 1 Uploads Evidence (Magic-Byte Validated)
@@ -202,7 +215,44 @@ def test_full_stack_merchant_to_admin_to_merchant_alert_with_db_verification():
         assert rev.json()["new_status"] == "verified"
         assert _count_rows("verification_reviews") == 1
 
-        # 10. Admin Drafts & Publishes Community Alert -> User-Visibly Received by Merchant 2!
+        # 9b. Predictive Alert Engine (Engine D) evaluates live zone trend & generates advisory
+        now_dt = datetime.now(UTC)
+        pred_payload = {
+            "reference_time": now_dt.isoformat(),
+            "config": {"recent_window_hours": 24, "baseline_window_days": 7},
+            "incidents": [
+                {
+                    "incident_id": f"e2e-inc-{i}",
+                    "merchant_ref": f"e2e-merchant-{i}",
+                    "category_code": "fake_payment_screenshot",
+                    "scam_technique": "Edited UPI Success Screen",
+                    "zone_code": "TN-CHN-TNAGAR",
+                    "approximate_latitude": 13.042,
+                    "approximate_longitude": 80.235,
+                    "timestamp": (now_dt - timedelta(hours=1 + i)).isoformat(),
+                    "outcome": "verified" if i == 1 else "under_review",
+                }
+                for i in range(1, 5)
+            ],
+            "clusters": [
+                {
+                    "cluster_id": corr.json()["features"][0]["id"],
+                    "zone_code": "TN-CHN-TNAGAR",
+                    "independent_merchant_count": 4,
+                    "velocity_per_hour": 1.5,
+                    "radius_meters": 2000,
+                }
+            ],
+        }
+        pred_res = client.post(
+            f"{INTEL_URL}/predictive/evaluate",
+            headers={"X-Internal-Service-Token": INTEL_TOKEN},
+            json=pred_payload,
+        )
+        assert pred_res.status_code == 200, pred_res.text
+        assert len(pred_res.json()["alerts"]) >= 1
+
+        # 10. Admin Drafts, Publishes & Dispatches Community Alert -> Received by Merchant 2!
         draft = client.post(
             f"{API_URL}/alerts",
             headers=adm_headers,
@@ -227,6 +277,21 @@ def test_full_stack_merchant_to_admin_to_merchant_alert_with_db_verification():
         assert pub.status_code == 200
         assert _count_rows("community_alerts") == 1
 
+        # Dispatch FCM notification to nearby Merchant 2 and verify notification_logs + history
+        disp = client.post(
+            f"{API_URL}/notifications/dispatch/{alert_id}",
+            headers=adm_headers,
+            json={"notification_type": "elevated_risk_advisory"},
+        )
+        assert disp.status_code == 200, disp.text
+        assert disp.json()["targeted_devices"] == 1
+        assert _count_rows("notification_logs") == 1
+
+        m2_hist = client.get(f"{API_URL}/notifications/history", headers=m2_headers)
+        assert m2_hist.status_code == 200
+        assert len(m2_hist.json()) == 1
+        assert m2_hist.json()[0]["title_en"] == "T. Nagar Fake Screenshot Alert"
+
         # Merchant 2 receives the published hyperlocal alert via PostGIS ST_DWithin
         m2_alerts = client.get(
             f"{API_URL}/alerts/nearby",
@@ -238,4 +303,4 @@ def test_full_stack_merchant_to_admin_to_merchant_alert_with_db_verification():
         assert m2_alerts.json()[0]["title_en"] == "T. Nagar Fake Screenshot Alert"
 
         # Verify immutable audit_logs recorded all critical actions
-        assert _count_rows("audit_logs") >= 7
+        assert _count_rows("audit_logs") >= 8
