@@ -12,6 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings, get_settings
+from app.core.firebase_auth import verify_firebase_id_token
 from app.db.models import AccountStatus, Merchant, User, UserRole
 from app.db.session import get_db
 
@@ -106,26 +107,32 @@ def verify_signed_storage_token(
 def decode_bearer_token(token: str, settings: Settings) -> TokenClaims:
     """
     Verifies signed bearer JWTs.
-    In development/test, verifies HS256 tokens signed with JWT_DEV_SECRET.
-    In staging/production, Firebase Admin / JWKS RS256 verification is enforced.
+    - In staging/production: strictly enforces official Firebase Admin SDK verification
+      (RS256 signature, issuer, audience, expiration, and revocation). Dev HS256 auth
+      can NEVER operate in staging or production.
+    - In development/test: verifies HS256 dev tokens signed with JWT_DEV_SECRET.
     """
+    if settings.app_env not in ("development", "test"):
+        verified = verify_firebase_id_token(token, settings)
+        return TokenClaims(
+            firebase_uid=verified.firebase_uid,
+            email=verified.email,
+            phone=verified.phone,
+            mfa_verified=verified.mfa_verified,
+        )
+
     try:
-        if settings.app_env in ("development", "test"):
-            decoded = jwt.decode(
-                token,
-                settings.jwt_dev_secret,
-                algorithms=["HS256"],
-                options={"require": ["sub", "exp"]},
-            )
-            return TokenClaims(
-                firebase_uid=str(decoded["sub"]),
-                email=decoded.get("email"),
-                phone=decoded.get("phone_number"),
-                mfa_verified=bool(decoded.get("mfa_verified", False)),
-            )
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Firebase Admin JWKS verification must be configured for staging/production.",
+        decoded = jwt.decode(
+            token,
+            settings.jwt_dev_secret,
+            algorithms=["HS256"],
+            options={"require": ["sub", "exp"]},
+        )
+        return TokenClaims(
+            firebase_uid=str(decoded["sub"]),
+            email=decoded.get("email"),
+            phone=decoded.get("phone_number"),
+            mfa_verified=bool(decoded.get("mfa_verified", False)),
         )
     except jwt.ExpiredSignatureError as exc:
         raise HTTPException(

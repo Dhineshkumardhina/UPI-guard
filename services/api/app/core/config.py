@@ -27,6 +27,8 @@ class Settings(BaseSettings):
 
     # Auth & Cryptographic Secrets (MUST be overridden via env in staging/production)
     firebase_project_id: str = ""
+    firebase_credentials_json: str = ""
+    firebase_check_revoked: bool = True
     jwt_dev_secret: str = Field(
         default="dev-only-insecure-secret-change-in-prod-32chars",
         min_length=32,
@@ -66,6 +68,10 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def validate_production_secrets(self) -> "Settings":
         if self.app_env in ("staging", "production"):
+            if not self.firebase_project_id.strip():
+                raise ValueError(
+                    f"FIREBASE_PROJECT_ID must be configured in {self.app_env}."
+                )
             for field_name in (
                 "jwt_dev_secret",
                 "utr_hash_pepper",
