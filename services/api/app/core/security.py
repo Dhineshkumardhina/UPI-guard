@@ -12,7 +12,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings, get_settings
-from app.db.models import AccountStatus, User, UserRole
+from app.db.models import AccountStatus, Merchant, User, UserRole
 from app.db.session import get_db
 
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -168,6 +168,13 @@ async def get_current_user(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Account is suspended or inactive.",
         )
+    if user.merchant_id is not None:
+        merchant = await db.get(Merchant, user.merchant_id)
+        if merchant is None or merchant.deleted_at is not None or merchant.status != AccountStatus.ACTIVE:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Merchant account is suspended or inactive.",
+            )
 
     ctx = UserContext(
         user_id=user.id,
@@ -180,6 +187,15 @@ async def get_current_user(
     )
     request.state.user_context = ctx
     return ctx
+
+
+def enforce_admin_mfa_if_privileged(user: UserContext) -> None:
+    """Ensures REVIEWER/ADMIN users always present MFA on shared sensitive endpoints."""
+    if user.role in (UserRole.REVIEWER, UserRole.ADMIN) and not user.mfa_verified:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Multi-factor authentication is required for privileged access.",
+        )
 
 
 def require_roles(*allowed_roles: UserRole, require_mfa: bool = False):

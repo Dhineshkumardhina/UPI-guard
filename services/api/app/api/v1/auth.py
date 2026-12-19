@@ -3,14 +3,15 @@ import uuid
 from datetime import UTC, datetime
 
 import jwt
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings, get_settings
+from app.core.rate_limit import rate_limiter
 from app.core.security import TokenClaims, UserContext, get_current_user, get_token_claims
-from app.db.models import AccountStatus, User, UserDevice, UserRole
+from app.db.models import AccountStatus, Merchant, User, UserDevice, UserRole
 from app.db.session import get_db
 from app.schemas.schemas import (
     DeviceResponse,
@@ -19,6 +20,7 @@ from app.schemas.schemas import (
     UpdateMeRequest,
     UserMeResponse,
 )
+from app.services.audit_service import write_audit_log
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
@@ -97,6 +99,10 @@ async def resolve_session(
         return SessionResponse(authenticated=True, onboarding_required=True)
     if user.status != AccountStatus.ACTIVE:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account is suspended.")
+    if user.merchant_id is not None:
+        merchant = await db.get(Merchant, user.merchant_id)
+        if merchant is None or merchant.deleted_at is not None or merchant.status != AccountStatus.ACTIVE:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Merchant account is suspended.")
 
     user.last_login_at = datetime.now(UTC)
     await db.commit()
@@ -163,12 +169,19 @@ async def update_me(
 @router.post("/devices", response_model=DeviceResponse, status_code=status.HTTP_201_CREATED)
 async def register_device(
     payload: RegisterDeviceRequest,
+    request: Request,
     current_user: UserContext = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
+    settings: Settings = Depends(get_settings),
 ) -> DeviceResponse:
+    if settings.rate_limit_enabled:
+        rate_limiter.check(f"device_register:{current_user.user_id}", max_requests=15, window_seconds=3600)
+
     existing = await db.execute(select(UserDevice).where(UserDevice.fcm_token == payload.fcm_token))
     device = existing.scalar_one_or_none()
+    reassigned = False
     if device is not None:
+        reassigned = device.user_id != current_user.user_id
         device.user_id = current_user.user_id
         device.merchant_id = current_user.merchant_id
         device.platform = payload.platform
@@ -185,6 +198,16 @@ async def register_device(
             is_active=True,
         )
         db.add(device)
+    await db.flush()
+    await write_audit_log(
+        db,
+        request=request,
+        actor=current_user,
+        action="device.reassigned" if reassigned else "device.registered",
+        resource_type="user_devices",
+        resource_id=device.id,
+        metadata={"platform": str(payload.platform), "reassigned": reassigned},
+    )
     await db.commit()
     await db.refresh(device)
     return DeviceResponse(

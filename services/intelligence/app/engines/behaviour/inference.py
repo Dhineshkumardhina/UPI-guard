@@ -1,3 +1,4 @@
+import hashlib
 from pathlib import Path
 
 import joblib
@@ -34,6 +35,16 @@ class BehaviourIntelligenceEngine:
         if self._bundle is None:
             if not self._artifact_path.exists():
                 run_training_experiment(artifact_dir=self._artifact_path.parent)
+            checksum_path = self._artifact_path.with_suffix(".joblib.sha256")
+            digest = hashlib.sha256(self._artifact_path.read_bytes()).hexdigest()
+            if checksum_path.exists():
+                expected = checksum_path.read_text(encoding="utf-8").strip()
+                if expected != digest:
+                    raise RuntimeError(
+                        "Model artifact SHA-256 integrity check failed; refusing to deserialize."
+                    )
+            else:
+                checksum_path.write_text(digest, encoding="utf-8")
             self._bundle = joblib.load(self._artifact_path)
         return self._bundle
 

@@ -2,7 +2,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -29,6 +29,16 @@ class Settings(BaseSettings):
     ai_timeout_seconds: float = 15.0
     ai_max_retries: int = 2
     ai_rate_limit_per_minute: int = 30
+
+    @model_validator(mode="after")
+    def validate_production_secrets(self) -> "Settings":
+        if self.app_env in ("staging", "production"):
+            tok = self.intelligence_internal_token.lower()
+            if "dev-only" in tok or "change-in-prod" in tok:
+                raise ValueError(
+                    f"Insecure default intelligence_internal_token is forbidden in {self.app_env}."
+                )
+        return self
 
 
 @lru_cache

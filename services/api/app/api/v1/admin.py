@@ -1,7 +1,7 @@
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.security import UserContext, require_roles
@@ -17,6 +17,7 @@ from app.db.models import (
     IncidentStatus,
     Merchant,
     ReviewDecision,
+    User,
     UserRole,
     VerificationReview,
 )
@@ -187,7 +188,14 @@ async def update_merchant_status(
     if merchant is None or merchant.deleted_at is not None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Merchant not found.")
 
-    merchant.status = AccountStatus.SUSPENDED if payload.status == "suspended" else AccountStatus.ACTIVE
+    new_status = AccountStatus.SUSPENDED if payload.status == "suspended" else AccountStatus.ACTIVE
+    merchant.status = new_status
+    # Cascade suspension/reactivation to all user accounts under this merchant tenant
+    await db.execute(
+        update(User)
+        .where(User.merchant_id == merchant.id, User.deleted_at.is_(None))
+        .values(status=new_status)
+    )
     await write_audit_log(
         db,
         request=request,

@@ -1,5 +1,5 @@
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, Request, Response, status
 from geoalchemy2.elements import WKTElement
@@ -7,9 +7,10 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings, get_settings
-from app.core.rate_limit import enforce_rate_limit
+from app.core.rate_limit import rate_limiter
 from app.core.security import (
     UserContext,
+    enforce_admin_mfa_if_privileged,
     fuzz_coordinates,
     get_current_user,
     hash_utr,
@@ -59,7 +60,6 @@ async def list_categories(
     "",
     response_model=IncidentResponse,
     status_code=status.HTTP_201_CREATED,
-    dependencies=[Depends(enforce_rate_limit("incident_create", max_requests=20, window_seconds=3600))],
     summary="Submit an idempotent UPI fraud incident report (advisory only; does not verify bank settlement)",
 )
 async def create_incident(
@@ -72,6 +72,14 @@ async def create_incident(
     settings: Settings = Depends(get_settings),
 ) -> IncidentResponse:
     assert current_user.merchant_id is not None
+
+    # Authenticated per-user rate limit (prevents IP rotation bypass)
+    if settings.rate_limit_enabled:
+        rate_limiter.check(
+            f"incident_create:{current_user.user_id}",
+            max_requests=settings.rate_limit_incident_per_hour,
+            window_seconds=3600,
+        )
 
     # Idempotency replay check
     existing_res = await db.execute(
@@ -127,6 +135,42 @@ async def create_incident(
 
     utr_masked = mask_utr(payload.utr_reference) if payload.utr_reference else None
     utr_hashed = hash_utr(payload.utr_reference, settings.utr_hash_pepper) if payload.utr_reference else None
+
+    # Duplicate report spam guard (same merchant + same UTR or identical description within 10 minutes)
+    spam_cutoff = datetime.now(UTC) - timedelta(minutes=10)
+    if utr_hashed is not None:
+        dup_utr = (
+            await db.execute(
+                select(FraudIncident.id).where(
+                    FraudIncident.merchant_id == current_user.merchant_id,
+                    FraudIncident.utr_hash == utr_hashed,
+                    FraudIncident.created_at >= spam_cutoff,
+                    FraudIncident.deleted_at.is_(None),
+                )
+            )
+        ).first()
+        if dup_utr is not None:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="A report with this UTR reference was already submitted recently.",
+            )
+    dup_desc = (
+        await db.execute(
+            select(FraudIncident.id).where(
+                FraudIncident.merchant_id == current_user.merchant_id,
+                FraudIncident.category_id == category.id,
+                FraudIncident.description == payload.description,
+                FraudIncident.created_at >= spam_cutoff,
+                FraudIncident.deleted_at.is_(None),
+            )
+        )
+    ).first()
+    if dup_desc is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Duplicate incident report detected within cooldown window.",
+        )
+
     f_lat, f_lng = fuzz_coordinates(payload.latitude, payload.longitude)
 
     incident = FraudIncident(
@@ -235,7 +279,9 @@ async def get_nearby_incidents(
     db: AsyncSession = Depends(get_db),
 ) -> list[NearbyIncidentItem]:
     ref_point = func.ST_SetSRID(func.ST_MakePoint(longitude, latitude), 4326)
-    distance_expr = func.ST_Distance(FraudIncident.incident_location, ref_point).label("distance_m")
+    # Privacy protection: compute distance & proximity strictly on fuzzed_location
+    # and quantize distance to 100 m buckets so exact coordinates cannot be trilaterated.
+    distance_expr = func.ST_Distance(FraudIncident.fuzzed_location, ref_point).label("distance_m")
     fuzzed_geom = func.ST_AsText(FraudIncident.fuzzed_location).label("fuzzed_wkt")
 
     stmt = (
@@ -243,7 +289,7 @@ async def get_nearby_incidents(
         .join(IncidentCategory, IncidentCategory.id == FraudIncident.category_id)
         .where(
             FraudIncident.deleted_at.is_(None),
-            func.ST_DWithin(FraudIncident.incident_location, ref_point, radius_m),
+            func.ST_DWithin(FraudIncident.fuzzed_location, ref_point, radius_m),
         )
         .order_by(distance_expr.asc())
         .limit(50)
@@ -254,6 +300,7 @@ async def get_nearby_incidents(
         # Parse "POINT(lng lat)"
         coords = str(wkt_text).replace("POINT(", "").replace(")", "").split()
         f_lng, f_lat = float(coords[0]), float(coords[1])
+        quantized_dist = max(100, int(round(float(dist_m) / 100.0)) * 100)
         items.append(
             NearbyIncidentItem(
                 id=inc.id,
@@ -261,7 +308,7 @@ async def get_nearby_incidents(
                 scam_technique=inc.scam_technique,
                 occurred_at=inc.occurred_at,
                 zone_code=inc.zone_code,
-                distance_meters=int(round(float(dist_m))),
+                distance_meters=quantized_dist,
                 fuzzed_latitude=f_lat,
                 fuzzed_longitude=f_lng,
                 status=inc.status,
@@ -287,7 +334,8 @@ async def get_incident_detail(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Incident not found.")
     inc, cat_code = row
 
-    # IDOR prevention: merchants can only view their own incidents; reviewers/admins can view all
+    # IDOR & MFA enforcement: merchants can only view their own incidents; reviewers/admins require MFA
+    enforce_admin_mfa_if_privileged(current_user)
     if current_user.role in (UserRole.MERCHANT_OWNER, UserRole.MERCHANT_STAFF):
         if inc.merchant_id != current_user.merchant_id:
             raise HTTPException(
@@ -320,6 +368,7 @@ async def soft_delete_incident(
     current_user: UserContext = Depends(require_roles(UserRole.MERCHANT_OWNER, UserRole.ADMIN)),
     db: AsyncSession = Depends(get_db),
 ) -> None:
+    enforce_admin_mfa_if_privileged(current_user)
     inc = await db.get(FraudIncident, incident_id)
     if inc is None or inc.deleted_at is not None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Incident not found.")
@@ -352,6 +401,7 @@ async def analyze_incident_via_intelligence(
     from app.clients.intelligence_client import IntelligenceClient, IntelligenceServiceError
     from app.db.models import ConfidenceBand, IncidentAnalysis
 
+    enforce_admin_mfa_if_privileged(current_user)
     inc = await db.get(FraudIncident, incident_id)
     if inc is None or inc.deleted_at is not None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Incident not found.")

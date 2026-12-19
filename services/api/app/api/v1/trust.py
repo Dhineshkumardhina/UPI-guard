@@ -6,7 +6,12 @@ from pydantic import BaseModel
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.security import UserContext, get_current_user, require_roles
+from app.core.security import (
+    UserContext,
+    enforce_admin_mfa_if_privileged,
+    get_current_user,
+    require_roles,
+)
 from app.db.models import (
     ConfidenceBand,
     EvidenceStatus,
@@ -167,6 +172,7 @@ async def get_incident_confidence(
     inc = await db.get(FraudIncident, incident_id)
     if inc is None or inc.deleted_at is not None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Incident not found.")
+    enforce_admin_mfa_if_privileged(current_user)
     if current_user.role in (UserRole.MERCHANT_OWNER, UserRole.MERCHANT_STAFF):
         if inc.merchant_id != current_user.merchant_id:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied.")

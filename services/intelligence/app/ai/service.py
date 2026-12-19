@@ -1,5 +1,5 @@
 from app.ai.provider import LLMProvider
-from app.ai.sanitizer import prepare_untrusted_prompt_data
+from app.ai.sanitizer import prepare_untrusted_prompt_data, sanitize_short_field
 from app.ai.schemas import (
     AIClassifyModelOutput,
     AIClassifyRequest,
@@ -38,10 +38,11 @@ class IntelligenceAIService:
 
     def classify_incident(self, req: AIClassifyRequest) -> AIClassifyResponse:
         wrapped, redactions, injected = prepare_untrusted_prompt_data(req.description)
+        safe_zone = sanitize_short_field(req.zone_code) if req.zone_code else "unspecified"
         prompt = (
             f"Classify the reported UPI incident characteristics below.\n"
             f"Approximate amount INR: {req.amount_inr if req.amount_inr is not None else 'unspecified'}\n"
-            f"Approximate zone: {req.zone_code or 'unspecified'}\n"
+            f"Approximate zone: {safe_zone}\n"
             f"{wrapped}"
         )
         out = self._provider.generate_structured(
@@ -80,12 +81,15 @@ class IntelligenceAIService:
         )
 
     def generate_explanation(self, req: AIExplainRequest) -> AIExplainResponse:
+        safe_cat = sanitize_short_field(req.predicted_category)
+        safe_patterns = [sanitize_short_field(p) for p in req.behaviour_patterns]
+        safe_risks = [sanitize_short_field(r) for r in req.risk_factors]
         prompt = (
             f"Explain these advisory ML/trust signals clearly for a {req.audience} in English and Tamil.\n"
-            f"Category: {req.predicted_category}\n"
+            f"Category: {safe_cat}\n"
             f"Advisory confidence score: {req.confidence_score}/100\n"
-            f"Behaviour patterns: {', '.join(req.behaviour_patterns) or 'none'}\n"
-            f"Risk factors: {', '.join(req.risk_factors) or 'none'}"
+            f"Behaviour patterns: {', '.join(safe_patterns) or 'none'}\n"
+            f"Risk factors: {', '.join(safe_risks) or 'none'}"
         )
         out = self._provider.generate_structured(
             workflow="generate_explanation",
@@ -126,9 +130,12 @@ class IntelligenceAIService:
         )
 
     def generate_safety_recommendations(self, req: AISafetyRequest) -> AISafetyResponse:
+        safe_shop = sanitize_short_field(req.shop_category)
+        safe_technique = sanitize_short_field(req.scam_technique)
+        safe_cat = sanitize_short_field(req.category_code)
         prompt = (
             f"Provide practical counter-level UPI safety recommendations in English and Tamil "
-            f"for a {req.shop_category} facing '{req.scam_technique}' ({req.category_code}). "
+            f"for a {safe_shop} facing '{safe_technique}' ({safe_cat}). "
             f"Remind merchants to check their own bank SMS or soundbox and never share UPI PIN/OTP."
         )
         out = self._provider.generate_structured(
@@ -145,11 +152,14 @@ class IntelligenceAIService:
 
     def assist_investigation(self, req: AIInvestigationRequest) -> AIInvestigationResponse:
         wrapped, redactions, injected = prepare_untrusted_prompt_data(req.description)
+        safe_ref = sanitize_short_field(req.incident_ref)
+        safe_cat = sanitize_short_field(req.category_code)
+        safe_risks = [sanitize_short_field(r) for r in req.risk_factors]
         prompt = (
-            f"Prepare non-binding administrator investigation triage notes for {req.incident_ref}.\n"
-            f"Category: {req.category_code}, Advisory confidence: {req.confidence_score}/100, "
+            f"Prepare non-binding administrator investigation triage notes for {safe_ref}.\n"
+            f"Category: {safe_cat}, Advisory confidence: {req.confidence_score}/100, "
             f"Supporting merchants: {req.supporting_merchant_count}\n"
-            f"Risk factors: {', '.join(req.risk_factors) or 'none'}\n"
+            f"Risk factors: {', '.join(safe_risks) or 'none'}\n"
             f"{wrapped}"
         )
         out = self._provider.generate_structured(

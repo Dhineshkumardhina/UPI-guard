@@ -1,7 +1,7 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -59,6 +59,22 @@ class Settings(BaseSettings):
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+    @model_validator(mode="after")
+    def validate_production_secrets(self) -> "Settings":
+        if self.app_env in ("staging", "production"):
+            for field_name in (
+                "jwt_dev_secret",
+                "utr_hash_pepper",
+                "evidence_signing_secret",
+                "intelligence_internal_token",
+            ):
+                val = getattr(self, field_name, "")
+                if "dev-only" in val.lower() or "change-in-prod" in val.lower():
+                    raise ValueError(
+                        f"Insecure default value for '{field_name}' is forbidden in {self.app_env}."
+                    )
+        return self
 
 
 @lru_cache

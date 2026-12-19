@@ -2,12 +2,14 @@ import uuid
 from datetime import UTC, datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings, get_settings
 from app.core.security import (
     UserContext,
     create_signed_storage_token,
+    enforce_admin_mfa_if_privileged,
     get_current_user,
     require_roles,
     validate_evidence_magic_bytes,
@@ -48,6 +50,22 @@ async def request_upload_url(
     inc = await db.get(FraudIncident, incident_id)
     if inc is None or inc.deleted_at is not None or inc.merchant_id != current_user.merchant_id:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Incident not found.")
+
+    existing_count = int(
+        (
+            await db.execute(
+                select(func.count(IncidentEvidence.id)).where(
+                    IncidentEvidence.incident_id == inc.id,
+                    IncidentEvidence.deleted_at.is_(None),
+                )
+            )
+        ).scalar_one()
+    )
+    if existing_count >= 5:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Maximum of 5 evidence files allowed per incident.",
+        )
 
     evidence_id = uuid.uuid4()
     ext = MIME_TO_EXT[payload.mime_type]
@@ -121,6 +139,12 @@ async def complete_upload(
     ):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Evidence not found.")
 
+    if evidence.status != EvidenceStatus.PENDING_UPLOAD:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Evidence upload already finalized with status '{evidence.status.value}'.",
+        )
+
     try:
         header_bytes = bytes.fromhex(payload.file_header_hex)
     except ValueError as exc:
@@ -191,6 +215,7 @@ async def get_evidence_view_url(
     if evidence is None or evidence.deleted_at is not None or evidence.incident_id != incident_id:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Evidence not found.")
 
+    enforce_admin_mfa_if_privileged(current_user)
     if current_user.role in (UserRole.MERCHANT_OWNER, UserRole.MERCHANT_STAFF):
         if evidence.merchant_id != current_user.merchant_id:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Access denied.")
@@ -199,6 +224,11 @@ async def get_evidence_view_url(
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Evidence is quarantined due to sensitive credential exposure (PIN/OTP).",
+        )
+    if evidence.status != EvidenceStatus.CLEAN:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Evidence has not passed upload validation yet.",
         )
 
     sig, expires_at = create_signed_storage_token(
