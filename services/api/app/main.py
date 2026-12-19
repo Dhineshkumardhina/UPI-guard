@@ -52,20 +52,12 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=settings.cors_origin_list,
-        allow_credentials=True,
-        allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
-        allow_headers=["Authorization", "Content-Type", "Idempotency-Key", "X-Request-ID"],
-    )
-
     @app.middleware("http")
     async def request_context_and_rate_limit(request: Request, call_next):
         req_id = _sanitize_request_id(request.headers.get("X-Request-ID"))
         request.state.request_id = req_id
 
-        if settings.rate_limit_enabled and not request.url.path.endswith("/health"):
+        if settings.rate_limit_enabled and request.method != "OPTIONS" and not request.url.path.endswith("/health"):
             client_key = extract_client_ip(request, settings.trusted_proxy_list)
             try:
                 rate_limiter.check(
@@ -105,6 +97,15 @@ def create_app() -> FastAPI:
         if settings.app_env in ("staging", "production"):
             response.headers["Strict-Transport-Security"] = "max-age=63072000; includeSubDomains; preload"
         return response
+
+    # Register CORSMiddleware LAST so it is outermost and attaches CORS headers even on 429 responses
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origin_list,
+        allow_credentials=True,
+        allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type", "Idempotency-Key", "X-Request-ID"],
+    )
 
     register_exception_handlers(app)
     app.include_router(api_v1_router)
