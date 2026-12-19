@@ -159,8 +159,10 @@ def build_safe_platform_payload(
 
 class DefaultFCMDispatcher:
     """
-    Production-ready FCM HTTP v1 / Admin SDK abstraction.
-    In local dev without Firebase credentials, fails cleanly as unconfigured unless overridden.
+    Official Firebase Admin SDK (firebase_admin.messaging) FCM HTTP v1 dispatcher.
+    - In staging/production (or when FIREBASE_PROJECT_ID is configured): sends via
+      official firebase_admin.messaging.send() with Android, APNs (iOS), and WebPush configs.
+    - In local dev/test without Firebase credentials: returns a clearly labelled local stub ID.
     """
 
     def send_to_token(
@@ -170,16 +172,74 @@ class DefaultFCMDispatcher:
         platform: str,
         payload: NotificationPayload,
     ) -> FCMDeliveryResult:
-        # Validate payload safety first
-        build_safe_platform_payload(platform=platform, payload=payload)
+        safe_msg = build_safe_platform_payload(platform=platform, payload=payload)
         if fcm_token.startswith("invalid_"):
             return FCMDeliveryResult(
                 success=False, error_code="UNREGISTERED", invalid_token=True, retryable=False
             )
-        # Stub local success ID when running without live Firebase Admin credentials
+
+        from app.core.config import get_settings
+        from app.core.firebase_auth import FirebaseAuthUnavailableError, get_firebase_app
+
+        settings = get_settings()
+        if settings.app_env in ("staging", "production") or settings.firebase_project_id.strip():
+            try:
+                from firebase_admin import messaging
+
+                app = get_firebase_app(settings)
+                notif_dict = safe_msg["notification"]
+                data_dict = safe_msg["data"]
+                fb_msg = messaging.Message(
+                    token=fcm_token,
+                    notification=messaging.Notification(
+                        title=str(notif_dict["title"]),  # type: ignore[index]
+                        body=str(notif_dict["body"]),  # type: ignore[index]
+                    ),
+                    data=dict(data_dict),  # type: ignore[arg-type]
+                    android=messaging.AndroidConfig(
+                        priority="high" if payload.severity in ("elevated", "severe") else "normal",
+                        notification=messaging.AndroidNotification(
+                            channel_id="upi_guard_high_priority_alerts",
+                        ),
+                    )
+                    if platform == "android"
+                    else None,
+                    apns=messaging.APNSConfig(
+                        payload=messaging.APNSPayload(
+                            aps=messaging.Aps(sound="default"),
+                        )
+                    )
+                    if platform == "ios"
+                    else None,
+                    webpush=messaging.WebpushConfig(
+                        fcm_options=messaging.WebpushFCMOptions(
+                            link=f"https://upiguard.in{payload.deep_link_route}",
+                        )
+                    )
+                    if platform == "web"
+                    else None,
+                )
+                msg_id = messaging.send(fb_msg, app=app)
+                return FCMDeliveryResult(success=True, provider_message_id=str(msg_id))
+            except FirebaseAuthUnavailableError:
+                return FCMDeliveryResult(
+                    success=False, error_code="FIREBASE_UNCONFIGURED", invalid_token=False, retryable=False
+                )
+            except Exception as exc:
+                cls_name = type(exc).__name__
+                if cls_name == "UnregisteredError" or "UNREGISTERED" in str(exc).upper():
+                    return FCMDeliveryResult(
+                        success=False, error_code="UNREGISTERED", invalid_token=True, retryable=False
+                    )
+                retryable = cls_name in ("UnavailableError", "QuotaExceededError", "TimeoutError")
+                return FCMDeliveryResult(
+                    success=False, error_code=cls_name, invalid_token=False, retryable=retryable
+                )
+
+        # Local dev/test mode without Firebase credentials
         return FCMDeliveryResult(
             success=True,
-            provider_message_id=f"fcm-local-{uuid.uuid4().hex[:12]}",
+            provider_message_id=f"fcm-local-dev-{uuid.uuid4().hex[:12]}",
         )
 
 

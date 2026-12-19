@@ -81,9 +81,8 @@ class GeminiProvider:
         user_content: str,
         response_model: type[T],
     ) -> str:
-        from google.genai import types
-
         client = self._get_client()
+        from google.genai import types
         response = client.models.generate_content(
             model=self.model_name,
             contents=user_content,

@@ -35,3 +35,9 @@ async def enforce_ai_rate_limit(request: Request) -> None:
     settings = get_settings()
     key = request.client.host if request.client else "internal"
     ai_rate_limiter.check(f"ai:{key}", max_requests=settings.ai_rate_limit_per_minute, window_seconds=60)
+    # Daily global Gemini API budget cap (prevents runaway cloud billing)
+    ai_rate_limiter.check(
+        "ai:daily_budget",
+        max_requests=settings.ai_daily_budget_requests,
+        window_seconds=86400,
+    )
